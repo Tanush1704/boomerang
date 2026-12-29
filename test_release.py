@@ -6,23 +6,32 @@ import unittest
 import zipfile
 import shutil
 
-import duckdb
-
 import prepare as p
 
 
-class ValidationGuards(unittest.TestCase):
-    def test_duplicate_detection(self):
-        with duckdb.connect() as db:
-            db.execute("CREATE VIEW repeated AS SELECT 1 id UNION ALL SELECT 1")
-            with self.assertRaisesRegex(ValueError, "Duplicate"):
-                p.unique(db, "repeated", "id")
+ARCHIVES = (Path("data/raw/archive.zip"), Path("thecompletejourney.zip"))
+PROCESSED = Path("data/processed")
+RELEASE_SHA256 = "8def7216cb77b52fc0b013d4673cd1c890fc405594177bd833989d37f6dc0a86"
 
 
-@unittest.skipUnless(Path("data/processed/manifest.json").exists(), "Run notebook 02 first")
+def require_release():
+    archive = next((path for path in ARCHIVES if path.is_file()), None)
+    outputs = [PROCESSED / "manifest.json", *(PROCESSED / f"{t}.parquet" for t in p.GRAINS)]
+    missing = [str(path) for path in outputs if not path.is_file()]
+    if archive is None:
+        missing.insert(0, "original ZIP (" + " or ".join(map(str, ARCHIVES)) + ")")
+    if missing:
+        raise FileNotFoundError(
+            "Release validation requires " + ", ".join(missing)
+            + ". Supply the audited ZIP and run notebook 02 to regenerate all outputs."
+        )
+    return archive
+
+
 class PreparedRelease(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.archive = require_release()
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.db = p.audit.connect(Path(cls.tmp.name))
@@ -31,10 +40,18 @@ class PreparedRelease(unittest.TestCase):
         for t in p.GRAINS:
             cls.db.execute(f"CREATE VIEW {t} AS FROM 'data/processed/{t}.parquet'")
 
+    def test_manifest(self):
+        self.assertEqual(set(self.log["tables"]), set(p.GRAINS))
+        for table, grain in p.GRAINS.items():
+            with self.subTest(table=table):
+                info = self.log["tables"][table]
+                self.assertEqual(info["grain"], grain)
+                self.assertEqual(self.db.execute(f"SELECT count(*) FROM {table}").fetchone()[0],
+                                 info["rows"])
+
     def test_source(self):
-        path = Path("data/raw/archive.zip")
-        if not path.exists():
-            path = Path("thecompletejourney.zip")
+        path = self.archive
+        self.assertEqual(self.log["sha256"], RELEASE_SHA256)
         self.assertEqual(p.audit.digest(path), self.log["sha256"])
         with zipfile.ZipFile(path) as z, z.open("transaction_data.csv") as src:
             csv = Path(self.tmp.name) / "transaction_data.csv"

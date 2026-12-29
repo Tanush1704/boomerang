@@ -6,7 +6,7 @@ The workflow reads the eight CSV members in the verified original ZIP. It checks
 
 ## Verified build
 
-All five code cells ran in a fresh Python 3.12 Jupyter kernel. All seven tests passed, including the four release integration tests. No tests skipped. Colab instructions use runtime-relative paths. Hosted Colab itself was not exercised.
+All five code cells ran in a fresh Python 3.12 Jupyter kernel. The hardened suite passed all nine tests, including five release integration tests. No tests skipped. Colab instructions use runtime-relative paths. Hosted Colab itself was not exercised.
 
 | Table | Input rows or distinct entities | Prepared rows |
 |---|---:|---:|

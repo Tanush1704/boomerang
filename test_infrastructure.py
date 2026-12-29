@@ -1,10 +1,16 @@
 """Infrastructure tests only. No customer records or simulated audit results."""
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
+import duckdb
+
 import audit
+import prepare as p
 
 
 class AuditTest(unittest.TestCase):
@@ -45,3 +51,25 @@ class AuditTest(unittest.TestCase):
                 for label, sql in section.items():
                     with self.subTest(label=label):
                         db.execute(sql).df()
+
+
+class ValidationGuards(unittest.TestCase):
+    def test_duplicate_detection(self):
+        with duckdb.connect() as db:
+            db.execute("CREATE VIEW repeated AS SELECT 1 id UNION ALL SELECT 1")
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                p.unique(db, "repeated", "id")
+
+    def test_missing_release_fails_discovery(self):
+        """Exercise the runner itself so a class-level skip cannot pass silently."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("audit.py", "prepare.py", "test_release.py"):
+                shutil.copyfile(Path(__file__).with_name(name), root / name)
+            result = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover"],
+                cwd=root, capture_output=True, text=True, timeout=60,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            for missing in ("original ZIP", "manifest.json", "lines.parquet"):
+                self.assertIn(missing, result.stderr)

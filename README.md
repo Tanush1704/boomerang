@@ -6,47 +6,57 @@ Boomerang investigates two grocery retail decisions. Which regular households ar
 
 ## Phase 2 preparation
 
-See [results](PHASE_2.md), [decision log](PREPARATION_DECISIONS.md) and [data dictionary](DATA_DICTIONARY.md). The [preparation notebook](notebooks/02_Data_Preparation.ipynb) runs independently of notebook 01. Supply the original ZIP, never the extracted tables from a prior run. Use local storage with several GB free. Generated files are regenerated under `data/processed/`. Use them only after the entire run succeeds.
+See the [executed preparation notebook](notebooks/02_Data_Preparation.ipynb), [results](PHASE_2.md), [decision log](PREPARATION_DECISIONS.md) and [data dictionary](DATA_DICTIONARY.md).
 
-In a fresh Colab session upload the notebook, then place `audit.py`, `prepare.py`, `requirements.txt` and `thecompletejourney.zip` in the runtime working directory before Run all. Download the generated files before disconnecting if needed. No credentials or Drive mount are necessary.
+## Fresh Google Colab runtime
 
-Locally use the Python environment below with `data/raw/archive.zip` and run from the checkout root
+Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. For PR #1 select `codex/boomerang-phases-1-2` on GitHub. Opening a notebook in Colab does not transfer the rest of the repository.
+
+1. Download the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). Keep it compressed. For release validation use the audited ZIP with SHA-256 `8def7216cb77b52fc0b013d4673cd1c890fc405594177bd833989d37f6dc0a86`. A repacked or newer release may have different bytes.
+2. In Colab choose **File → Upload notebook** and select `notebooks/01_Data_Audit.ipynb`. In the Files pane upload `audit.py`, `prepare.py`, `requirements-colab.txt` and the ZIP named `thecompletejourney.zip` to the runtime working directory (normally `/content`). Wait for uploads to finish. Notebook 01 requires only `audit.py` among the source modules. Notebook 02 needs both. No Drive mount or Kaggle credentials are needed for this route.
+3. The first code cell of each notebook installs the analysis packages using the command below. To install separately, run it in a Colab code cell before importing modules. If Colab requests a session restart, restart, check the files are still present and rerun from the first cell. Colab supplies its own IPython and kernel.
+
+   ```python
+   %pip install -q -r requirements-colab.txt
+   ```
+
+4. Select **Runtime → Run all** for notebook 01. Check that CRC verification succeeds and benchmark differences are zero. Leave `ALLOW_KAGGLE = False` to use only the uploaded ZIP. The optional KaggleHub path in 01 alone does not supply the ZIP required by 02.
+5. Open `notebooks/02_Data_Preparation.ipynb`. Repeat the file upload and installation in its runtime if it is separate. Select **Run all**. Notebook 02 independently reads the ZIP, performs reconciliation and writes all 13 Parquet files plus `manifest.json` to `data/processed/`. To regenerate them rerun 02 from the start with the original archive. Existing generated files are replaced. Use outputs only after successful completion.
+6. For full checks upload `test_infrastructure.py` and `test_release.py` beside both modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+
+   ```python
+   import subprocess
+   import sys
+   subprocess.run([sys.executable, "-m", "unittest", "discover", "-v"], check=True)
+   ```
+
+Allow several GB of scratch space. Colab storage is temporary and package versions, quotas and runtime availability can change. The workflow was exercised in a clean local Python 3.12 environment using Jupyter kernels. Hosted Colab execution has not been verified.
+
+## Local reproduction and validation
+
+From the repository root, use a fresh Python 3.12 environment. The full requirements include the Colab package list plus local notebook execution and format-validation tools.
 
 ```bash
-jupyter nbconvert --to notebook --execute notebooks/02_Data_Preparation.ipynb --output-dir=data --ExecutePreprocessor.timeout=1800
-python -m unittest -v
-```
-
-The release integration checks require the original archive and outputs. They skip when the processed manifest is absent. Counts in those tests are specific to the audited release.
-
-## Run Phase 1 in Google Colab
-
-1. Once these files are on GitHub, open the notebook through Colab's GitHub tab using `Tanush1704/boomerang`. Use a fresh Python runtime. The first cell clones the default branch and installs the audit dependencies. For an unpublished checkout, upload `audit.py` and `requirements.txt` into a folder named `/content/boomerang` in the Files pane and open the notebook via Upload.
-2. Upload the original `thecompletejourney.zip` to `/content` before running all cells. Only if you explicitly enable `ALLOW_KAGGLE`, KaggleHub can request [Dunnhumby — The Complete Journey](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey) when the archive is absent. If required, accept the dataset terms on Kaggle and use KaggleHub's interactive login privately. No Drive mount is needed.
-3. For a different filename, download the original ZIP from that page, upload it through Colab's Files pane and set `LOCAL = Path("/content/archive.zip")` using the actual filename. Rerun from the acquisition cell. A local file takes priority. Keep raw files and credentials outside version control.
-4. Record the Git revision, package versions, Kaggle version and printed SHA-256 fingerprints. Set `VERSION` to the numeric release for a later KaggleHub run or reuse the same ZIP. Verify hashes before comparing results. KaggleHub normally supplies extracted files, so compressed sizes are available only for ZIP input.
-
-## Run locally or in Codex
-
-From the repository root with Python 3.12 and several GB of free scratch disk, run
-
-```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt jupyterlab
-python -m unittest -v
-jupyter lab notebooks/01_Data_Audit.ipynb
+python -m pip install -r requirements.txt
+mkdir -p data/raw
 ```
 
-For a local archive, place it at `data/raw/archive.zip`. To run headlessly with a separate output file, use
+Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourney.zip` in the root. Run both notebooks in order. Executed copies go under the ignored `data/` directory.
 
 ```bash
-mkdir -p data
-jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 \
-  --output-dir=data notebooks/01_Data_Audit.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/01_Data_Audit.ipynb notebooks/02_Data_Preparation.ipynb
+python -m unittest discover -v
 ```
 
-The audit expects one CSV per stem listed in `audit.FILES`, including nested directories. Inspect the inventory for release differences. Temporary disk tables and exact duplicate checks can require several times the unpacked size. DuckDB's buffer limit excludes some process allocations. If execution stops, restart the kernel before retrying to release scratch resources. Phase 1 unit tests exercise archive handling and SQL against empty schemas.
+| Scope | Command | Requirements |
+|---|---|---|
+| Infrastructure only | `python -m unittest -v test_infrastructure` | Four checks covering an empty schema, header-only ZIP, duplicate guard and missing-release failure. No dataset needed. |
+| Release integration only | `python -m unittest -v test_release` | Five checks using the audited archive, manifest and every Parquet table from 02. |
+| Full validation | `python -m unittest discover -v` | All nine tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+
+Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02 before full validation.
 
 ## Roadmap
 
