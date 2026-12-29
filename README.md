@@ -1,9 +1,76 @@
-# boomerang
+# Boomerang — Adaptive Customer Retention Engine
 
-Adaptive Customer Retention Engine
+Boomerang investigates two grocery retail decisions. Which regular households are likely to stop shopping? When is a reminder, targeted incentive or no action economically justified? The study will compare historical baselines and calibrated models, then assess retention strategies under explicit cost and response assumptions.
 
-Customer Churn Prediction and Personalised
-Retention Recommendation System for Grocery Retail.
+**Phase 1 audit.** [The audit notebook](notebooks/01_Data_Audit.ipynb) checks whether the data support these questions. See the [verified findings and review questions](PHASE_1.md). [PROJECT_SPEC.md](PROJECT_SPEC.md) contains the original brief, including the preliminary counts.
 
-Dataset: Dunnhumby — The Complete Journey
-Development and execution: Python, Google Colab
+## Phase 2 preparation
+
+See the [executed preparation notebook](notebooks/02_Data_Preparation.ipynb), [results](PHASE_2.md), [decision log](PREPARATION_DECISIONS.md) and [data dictionary](DATA_DICTIONARY.md).
+
+## Fresh Google Colab runtime
+
+Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. For PR #1 select `codex/boomerang-phases-1-2` on GitHub. Opening a notebook in Colab does not transfer the rest of the repository.
+
+1. Download the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). Keep it compressed. For release validation use the audited ZIP with SHA-256 `8def7216cb77b52fc0b013d4673cd1c890fc405594177bd833989d37f6dc0a86`. A repacked or newer release may have different bytes.
+2. In Colab choose **File → Upload notebook** and select `notebooks/01_Data_Audit.ipynb`. In the Files pane upload `audit.py`, `prepare.py`, `requirements-colab.txt` and the ZIP named `thecompletejourney.zip` to the runtime working directory (normally `/content`). Wait for uploads to finish. Notebook 01 requires only `audit.py` among the source modules. Notebook 02 needs both. No Drive mount or Kaggle credentials are needed for this route.
+3. The first code cell of each notebook installs the analysis packages using the command below. To install separately, run it in a Colab code cell before importing modules. If Colab requests a session restart, restart, check the files are still present and rerun from the first cell. Colab supplies its own IPython and kernel.
+
+   ```python
+   %pip install -q -r requirements-colab.txt
+   ```
+
+4. Select **Runtime → Run all** for notebook 01. Check that CRC verification succeeds and benchmark differences are zero. Leave `ALLOW_KAGGLE = False` to use only the uploaded ZIP. The optional KaggleHub path in 01 alone does not supply the ZIP required by 02.
+5. Open `notebooks/02_Data_Preparation.ipynb`. Repeat the file upload and installation in its runtime if it is separate. Select **Run all**. Notebook 02 independently reads the ZIP, performs reconciliation and writes all 13 Parquet files plus `manifest.json` to `data/processed/`. To regenerate them rerun 02 from the start with the original archive. Existing generated files are replaced. Use outputs only after successful completion.
+6. For full checks upload `test_infrastructure.py` and `test_release.py` beside both modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+
+   ```python
+   import subprocess
+   import sys
+   subprocess.run([sys.executable, "-m", "unittest", "discover", "-v"], check=True)
+   ```
+
+Allow several GB of scratch space. Colab storage is temporary and package versions, quotas and runtime availability can change. The workflow was exercised in a clean local Python 3.12 environment using Jupyter kernels. Hosted Colab execution has not been verified.
+
+## Local reproduction and validation
+
+From the repository root, use a fresh Python 3.12 environment. The full requirements include the Colab package list plus local notebook execution and format-validation tools.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+mkdir -p data/raw
+```
+
+Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourney.zip` in the root. Run both notebooks in order. Executed copies go under the ignored `data/` directory.
+
+```bash
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/01_Data_Audit.ipynb notebooks/02_Data_Preparation.ipynb
+python -m unittest discover -v
+```
+
+| Scope | Command | Requirements |
+|---|---|---|
+| Infrastructure only | `python -m unittest -v test_infrastructure` | Four checks covering an empty schema, header-only ZIP, duplicate guard and missing-release failure. No dataset needed. |
+| Release integration only | `python -m unittest -v test_release` | Five checks using the audited archive, manifest and every Parquet table from 02. |
+| Full validation | `python -m unittest discover -v` | All nine tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+
+Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02 before full validation.
+
+## Roadmap
+
+1. Acquire and audit source data.
+2. Prepare data after review of anomalies and table relationships.
+3. Explore household behaviour, seasonality and coverage.
+4. Define eligibility and compare fixed and personalised inactivity horizons.
+5. Build historical features with time cutoffs.
+6. Evaluate churn baselines and models chronologically, including calibration and business value.
+7. Investigate category disengagement among active households.
+8. Validate replenishment timing against future purchases.
+9. Examine promotion dependency and sustainable recovery.
+10. Compare personalised actions, including monitoring and abstention.
+11. Simulate budget constraints and sensitivities to margins and response.
+12. Integrate evaluation, ablations and documentation.
+
+Observational campaign data alone cannot establish intervention effects. Later phases depend on evidence from this audit and explicit approval.

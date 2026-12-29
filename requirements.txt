@@ -1,0 +1,5 @@
+-r requirements-colab.txt
+# Local execution and validation. Colab supplies its own kernel and frontend.
+ipykernel==7.4.0
+nbconvert==7.18.0
+nbformat==5.11.1
