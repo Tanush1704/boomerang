@@ -12,9 +12,13 @@ See the [executed preparation notebook](notebooks/02_Data_Preparation.ipynb), [r
 
 [Findings and recommendations](PHASE_3.md) · [Executed notebook](notebooks/03_Exploratory_Data_Analysis.ipynb). The exploratory period ends at day 560. Days 561–711 are reserved. Use existing verified Phase 2 tables when available. Notebook 03 checks the archive fingerprint, manifest grains and counts and reads the prepared files without modifying them.
 
+## Phase 4 eligibility and churn definition
+
+[Recommendations](PHASE_4.md) · [Executed notebook](notebooks/04_Churn_Definition.ipynb). Reuse the Phase 2 archive and outputs. Both analysis notebooks use development days only for behavioural outcomes.
+
 ## Fresh Google Colab runtime
 
-Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. For Phase 3 before merge select `codex/phase-3-eda` on GitHub. Opening a notebook in Colab does not transfer the rest of the repository.
+Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. For Phase 4 before merge select `codex/phase-4-churn-definition` on GitHub. Opening a notebook in Colab does not transfer the rest of the repository.
 
 1. Download the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). Keep it compressed. For release validation use the audited ZIP with SHA-256 `8def7216cb77b52fc0b013d4673cd1c890fc405594177bd833989d37f6dc0a86`. A repacked or newer release may have different bytes.
 2. In Colab choose **File → Upload notebook** and select `notebooks/01_Data_Audit.ipynb`. In the Files pane upload `audit.py`, `prepare.py`, `requirements-colab.txt` and the ZIP named `thecompletejourney.zip` to the runtime working directory (normally `/content`). Wait for uploads to finish. Notebook 01 requires only `audit.py` among the source modules. Notebook 02 needs both. No Drive mount or Kaggle credentials are needed for this route.
@@ -27,7 +31,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 4. Select **Runtime → Run all** for notebook 01. Check that CRC verification succeeds and benchmark differences are zero. Leave `ALLOW_KAGGLE = False` to use only the uploaded ZIP. The optional KaggleHub path in 01 alone does not supply the ZIP required by 02.
 5. Open `notebooks/02_Data_Preparation.ipynb`. Repeat the file upload and installation in its runtime if it is separate. Select **Run all**. Notebook 02 independently reads the ZIP, performs reconciliation and writes all 13 Parquet files plus `manifest.json` to `data/processed/`. To regenerate them rerun 02 from the start with the original archive. Existing generated files are replaced. Use outputs only after successful completion.
 6. Upload `eda.py` beside the preparation modules. Open `03_Exploratory_Data_Analysis.ipynb` and run all cells with the same files as 02, including the archive. If using another runtime, restore the whole `data/processed/` directory with its manifest and all 13 tables, or regenerate them via 02.
-7. For full checks upload `test_infrastructure.py`, `test_release.py` and `test_eda.py` beside both modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+7. Add `churn.py` to the same files as Phase 3 and run `04_Churn_Definition.ipynb` in order. No Phase 3 runtime state is needed.
+8. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` and `test_churn.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -48,11 +53,11 @@ python -m pip install -r requirements.txt
 mkdir -p data/raw
 ```
 
-Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourney.zip` in the root. Run the notebooks in order. If the verified tables already exist you can run only the second command and the tests. Executed copies go under the ignored `data/` directory.
+Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourney.zip` in the root. Run the notebooks in order. If the verified tables already exist you can run the analysis notebooks and tests without rebuilding. Executed copies go under the ignored `data/` directory.
 
 ```bash
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/01_Data_Audit.ipynb notebooks/02_Data_Preparation.ipynb
-python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 --output-dir=data notebooks/03_Exploratory_Data_Analysis.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 --output-dir=data notebooks/03_Exploratory_Data_Analysis.ipynb notebooks/04_Churn_Definition.ipynb
 python -m unittest discover -v
 ```
 
@@ -61,7 +66,8 @@ python -m unittest discover -v
 | Infrastructure only | `python -m unittest -v test_infrastructure` | Four checks covering an empty schema, header-only ZIP, duplicate guard and missing-release failure. No dataset needed. |
 | Release integration only | `python -m unittest -v test_release` | Five checks using the audited archive, manifest and every Parquet table from 02. |
 | Phase 3 | `python -m unittest -v test_eda` | Three boundary checks and two real-data checks require the verified release for the full module. |
-| Full validation | `python -m unittest discover -v` | All 14 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 4 | `python -m unittest -v test_churn` | Four boundary tests and two release checks. |
+| Full validation | `python -m unittest discover -v` | All 20 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02 before full validation.
 
