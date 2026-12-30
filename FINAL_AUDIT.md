@@ -1,8 +1,21 @@
-# Phase 13 · Stage A verification record
+# Phase 13 · Final verification audit
 
-Baseline `95a001477ec28ec8dcea419e92c38fe31c5bf7cb`. This audit covers compatibility, frozen reproduction and a development reporting correction. No research method changed. Stages B–D remain pending.
+**Stages A–D passed local verification. Hosted Google Colab verification remains pending.** The [submission guide](PHASE_13.md) covers the primary notebook, development explanations and presentation materials. The Phase 12 archive remains authoritative.
 
-## Compatibility and execution evidence
+## Final local verification
+
+The combined local suite passed **102/102 in 132.033 seconds** (91 original and 11 Phase 13). All 36 original checksums and 30 pre-run Phase 12 file hashes passed again after the suite. The only existing file changed from the merged baseline is README.md.
+
+* Stage B regenerated both development summaries twice with no tracked differences. All five baseline AP values matched the Phase 6 export. Mean AP loss in percentage points was 2.077 for frequency, 1.555 for basket and value, 1.376 for cadence, 1.342 for recency, −0.024 for assortment and timing, −0.058 for promotions and −0.425 for change. These are exploratory permutation results. No new model was selected.
+* The eight anonymised cases passed order-invariance, future-field exclusion, date and replay checks. No case was selected by later success or failure. The five business summary sources agree with the original development exports.
+* The final notebook executed locally via Jupyter nbconvert in default review mode. Eleven code cells completed, including seven rendered images and eight Markdown cards. All 14 notebook schemas and stored outputs passed checks for execution errors. Internal document links resolved. The pinned submission notebook on GitHub matched the executed local blob. The reviewer path used a fresh public checkout. The optional reproduction branch uses the previously tested Stage A launcher. No further frozen evaluation was run in B–D.
+* Hosted Google Colab verification remains pending. The primary link now targets notebook 13. The compatibility notebook is a diagnostic only. The new notebook's upload, Drive and automatic acquisition paths have not been exercised on a hosted runtime.
+
+## Stage A · Original compatibility and reproduction evidence
+
+Baseline `95a001477ec28ec8dcea419e92c38fe31c5bf7cb`. The following measurements cover the original compatibility probe, isolated reproduction and development denominator audit. The 91 existing tests and seven initial regression tests below are included in the final 102-test total. No research method changed.
+
+### Compatibility and execution evidence
 
 The original notebook calls the host interpreter's venv module. On local Linux x86-64, Python 3.13.5 reproduced a creation failure with missing ensurepip. The hosted traceback was unavailable, so the exact hosted cause remains open. A successful host venv would also inherit 3.13. The launcher bypasses both dependencies by checking a SHA-256 pinned uv 0.13.9 wheel and requesting a fresh managed CPython 3.12.14, matching the original local interpreter. It requires no host pip or ensurepip.
 
@@ -17,7 +30,7 @@ The machine allowed four CPU cores and 32 GiB RAM. RSS is the largest child meas
 
 The existing 91 tests passed in 117.282 s. Seven new tests passed separately in 5.564 s. Run `python -m unittest discover -v` in the prepared development workspace. The denominator test requires the trusted local Phase 10 inputs. For a checkout without research data use `python -m unittest test_phase13.Launcher`.
 
-## Frozen research integrity
+### Frozen research integrity
 
 All 36 original manifest entries and 30 pre-run Phase 12 files passed SHA-256 verification after execution. The original notebooks, reports, evaluation JSON, estimators and code were left in place. The launcher also pins eda.py and submission.py because these runtime inputs are outside the original manifest.
 
@@ -27,7 +40,7 @@ The separate reproduction used the original ZIP and submission.execute() with a 
 * All 19 reproduced prediction and allocation frames matched at the same tolerances. Five matched byte for byte. The rebuilt estimator bundle SHA-256 was `caf7f5c7b016431f0ec37737aa4395fa51f1d7853810c9bbacba01383575e796`. It differs from the original, which remains authoritative.
 * The separate workspace matched 27 of 36 original hashes. The bundle and eight processed Parquet files differed. All 13 tables agreed on row counts, sum and XOR of DuckDB row hashes. These are order-independent diagnostics, without a guarantee of identical bytes. Both development matrices matched byte for byte.
 
-## Phase 10 denominator correction · development only
+### Phase 10 denominator correction · development only
 
 The historical Phase 10 section 4 describes broader denominators than its code uses. In retention_recommendation.audit a nullable waiting time stays missing when compared with 14. Aggregation ignores it. The published rates therefore measure timing among events observed by day 56. The following is a descriptive reconciliation of the original records. It supersedes the denominator wording only.
 
@@ -47,17 +60,8 @@ Replayed all 9,581 unique household dates at 280, 336, 392, 448 and 504. All int
 
 No-contact rates are undefined. Reengagement uses an explicit event indicator and stays 31/104 at 56 days. Product and category denominators include eligible targeted reminders. These figures describe historical shopping and give no estimate of incremental response. Phase 12 retains its separate published correction of 531/608 versus 531/637. Development denominators cannot fill missing final target counts.
 
-## Technical boundaries
+### Technical boundaries
 
 Reviewed the separate source and outcome filters, one-to-one household and many-to-one category joins, mature training labels, chronological calibration checks, fixed review slots, paired uncertainty and scenario caps alongside the existing tests. Household origins 560 and 616 have full follow-up. Recovery anchors stop at 655. Costs and incremental effects remain hypothetical. No tracked dataset, estimator or private credential file was needed by the launcher. The archive and locally generated caches should stay private.
 
 Hosted Colab and the Kaggle endpoint were blocked by proxy CONNECT 403, including retries. The Google Drive mount, upload widget, hosted downloads, rendering, runtime reset and full hosted run remain unverified. The successful clean local run used the original ZIP. The old notebook retains its original setup for archival fidelity.
-
-## Completion record · Stages B–D
-
-The opening Stage A snapshot predates this final verification. The combined local suite passed **102/102 in 132.033 seconds** (91 original and 11 Phase 13). All 36 original checksums and 30 pre-run Phase 12 file hashes passed again after the suite. The only existing file changed from the merged baseline is README.md.
-
-* Stage B regenerated both development summaries twice with no tracked differences. All five baseline AP values matched the Phase 6 export. Mean AP loss in percentage points was 2.077 for frequency, 1.555 for basket and value, 1.376 for cadence, 1.342 for recency, −0.024 for assortment and timing, −0.058 for promotions and −0.425 for change. These are exploratory permutation results. No new model was selected.
-* The eight anonymised cases passed order-invariance, future-field exclusion, date and replay checks. No case was selected by later success or failure. The five business summary sources agree with the original development exports.
-* The final notebook executed locally via Jupyter nbconvert in default review mode. Eleven code cells completed, including seven rendered images and eight Markdown cards. All 14 notebook schemas and stored outputs passed checks for execution errors. Internal document links resolved. The pinned submission notebook on GitHub matched the executed local blob. The reviewer path used a fresh public checkout. The optional reproduction branch uses the previously tested Stage A launcher. No further frozen evaluation was run in B–D.
-* Hosted Google Colab verification remains pending. The primary link now targets notebook 13. The compatibility notebook is a diagnostic only. The new notebook's upload, Drive and automatic acquisition paths have not been exercised on a hosted runtime.
