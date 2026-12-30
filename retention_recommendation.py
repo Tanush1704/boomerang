@@ -125,14 +125,16 @@ def routes():
     return z.rename(columns={"gaps":"repeat_gaps"})
 
 
-def align_recovery(keys, events):
+def align_recovery(keys, events, *, final=False):
     """Use the latest visible episode, even when it lacks a forecast."""
-    if (not keys.cut.isin(DATES).all() or keys.duplicated(KEY).any()
-            or events.duplicated(["h","t"]).any() or not events.t.between(113,560).all()):
+    dates = (560,616) if final else DATES
+    folds = ((561,655),) if final else recovery.FOLDS
+    if (not keys.cut.isin(dates).all() or keys.duplicated(KEY).any()
+            or events.duplicated(["h","t"]).any() or not events.t.between(113,655 if final else 560).all()):
         raise ValueError("Invalid development keys or episodes")
     scored = events.recovery.notna()
     covered = pd.Series(False, index=events.index)
-    for start, stop in recovery.FOLDS:
+    for start, stop in folds:
         covered |= events.t.between(start, stop)
     if (scored & (~covered | ~events.recovery.between(0,1))).any():
         raise ValueError("Invalid out-of-time recovery forecast")
@@ -143,7 +145,7 @@ def align_recovery(keys, events):
     last["recovery_prediction_day"] = last.t.where(last.recovery_applicable).astype("Int64")
     last["recovery_age_days"] = last.cut - last.recovery_prediction_day
     last["recovery_status"] = np.select(
-        [last.t.isna(), last.t.lt(recovery.FOLDS[0][0]), last.recovery.isna()],
+        [last.t.isna(), last.t.lt(folds[0][0]), last.recovery.isna()],
         ["no_recent_return", "before_coverage", "missing_prediction"], "applicable")
     return last
 
@@ -164,9 +166,9 @@ def intelligence():
             .merge(last,on=KEY,validate="1:1").sort_values(KEY).reset_index(drop=True))
 
 
-def decide(x, policy="Integrated", cfg=Config()):
+def decide(x, policy="Integrated", cfg=Config(), *, final=False):
     """One mutually exclusive candidate per household date, independent of follow-up."""
-    if policy not in POLICIES or not x.cut.isin(DATES).all() or x.duplicated(KEY).any():
+    if policy not in POLICIES or not x.cut.isin((560,616) if final else DATES).all() or x.duplicated(KEY).any():
         raise ValueError("Invalid development decisions")
     d = x.copy()
     d["policy"] = policy

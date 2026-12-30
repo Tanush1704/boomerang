@@ -37,9 +37,10 @@ def connect():
     return db
 
 
-def history(db, t, level):
+def history(db, t, level, *, final=False):
     """Condition on a recent purchase, not on subsequent observation of a return."""
-    check(t, level)
+    if not (final and t in (560,616) and level in GRAINS):
+        check(t, level)
     db.execute(f"""CREATE OR REPLACE TEMP TABLE hist AS
         SELECT *, {t}-d age, d-lag(d) OVER w AS gap,
             row_number() OVER (PARTITION BY h,dept,cat,item ORDER BY d DESC) AS rn
@@ -69,9 +70,10 @@ def history(db, t, level):
         ORDER BY h,dept,cat,item""").df().round(8)
 
 
-def follow_up(db, x, t, level):
+def follow_up(db, x, t, level, *, final=False):
     """Wait until first future purchase, or missing if unresolved by day t+28."""
-    check(t, level)
+    if not (final and t in (560,616) and level in GRAINS):
+        check(t, level)
     if not x.cut.eq(t).all():
         raise ValueError("Cutoff mismatch")
     future = db.execute(f"""SELECT h,dept,cat,item,min(d)-? AS wait_days FROM {level}

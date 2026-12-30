@@ -36,8 +36,9 @@ def check(t):
         raise ValueError("Only complete development origins are allowed")
 
 
-def history(db, t):
-    check(t)
+def history(db, t, *, final=False):
+    if not (final and t in (560,616)):
+        check(t)
     # Filter before lag. Grocery denominators include every qualifying category.
     db.execute(f"""CREATE OR REPLACE TEMP TABLE past AS
         SELECT *, {t}-d age, d-lag(d) OVER
@@ -76,8 +77,9 @@ def history(db, t):
     return a.round(8)
 
 
-def outcomes(db, index, t):
-    check(t)
+def outcomes(db, index, t, *, final=False):
+    if not (final and t in (560,616)):
+        check(t)
     if not (index.get_level_values("cut")==t).all():
         raise ValueError("Mismatched origin")
     future = db.execute("""SELECT DISTINCT h,dept,cat FROM visits
