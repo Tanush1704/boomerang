@@ -8,7 +8,7 @@ A grocery retailer can observe absence but rarely knows whether a customer has p
 
 ![Held-out predictive performance, policy coverage and hypothetical liabilities](phase12_results.png)
 
-*Figure 1.* Top panels show observed predictive performance. Lower left compares the share of all decisions proposed for contact or abstention with the share of proposed contacts followed by a visit. Lower right shows scenario amounts. The units and denominators differ across panels.
+*Figure 1.* Top panels show observed predictive performance. Lower left compares the share of all decisions proposed for contact or abstention with the share returning within 14 days among proposed contacts with a visit within 56 days. Lower right shows scenario amounts. The units and denominators differ across panels.
 
 ## 1 · Research questions
 
@@ -132,7 +132,7 @@ Differences are model minus baseline. Negative favours the recovery model on Bri
 
 ### 4.5 Comparison with development
 
-Equal-date means below avoid allowing larger waves to dominate. Recovery compares four development block means with one final episode cohort. Policy rates use pooled household dates.
+Equal-date means below avoid allowing larger waves to dominate. Recovery compares four development block means with one final episode cohort. Policy rates use pooled household dates. For example, RFM recall averages 35/80 and 39/84 here, whereas the paired comparison pools 74/164 (45.12%).
 
 | Measure | Development | Final |
 | --- | ---: | ---: |
@@ -176,8 +176,11 @@ Fewer than five household visits usually leads to abstention after recovery chec
 
 The integrated policy proposed 637 contacts including 45 offers. Contact rates were 15.94% and 16.57%. Explicit abstention was approximately 23.6% in both waves. Offer volume fell from 29 to 16 while reminders rose from 86 to 138. Stable coverage can conceal a changing mix.
 
-* Of 637 proposed contacts, 556 were followed by a grocery visit within 14 days. The high rate suggests possible redundancy. Purchases under historical promotions cannot reveal untreated natural return.
-* Exact items matched on 362 of 464 targeted contact dates. Category fallback matched on eight of twelve. Nine of sixteen category reengagement candidates subsequently exhibited partial absence. The latter two intervals are wide. These conditional relevance measures reflect stringent selection.
+**Denominator correction against the registered plan.** In the policy tables, the frozen audit compares nullable waiting times with 14 days. Missing waits remain missing and drop out of means and counts. Consequently these measures describe timing conditional on observing the relevant event within 56 days. This affects all contact policies. The separate top-one tests in §4.2 use every selected slot.
+
+* For integrated contacts, `quick` is 264/298 and 267/310, or **531/608 (87.34%)** pooled. The published interval applies only to that conditional rate. The fractions are uniquely determined by the full-precision wave rates and feasible denominators (313 minus at most 80 lapses, and 324 minus at most 84). Including the 29 contacts without a recorded return gives **531/637 (83.36%)** for the planned all-contact denominator, derived from published aggregates only. Historical exposure cannot establish untreated return or contact effects.
+* `products` and `categories` count targets with observed repeats, including qualifying reminders. Of these, 362/464 exact repeats (`exact14`) and 8/12 category repeats (`cat14`) occurred within 14 days. The export lacks total target counts for unconditional relevance. Neither conditional estimate measures success across all targets.
+* Nine of 16 reengagement candidates subsequently exhibited partial absence (`partial56`, lower-case `partial` in the interval table). Upper-case `Partial` measures category review recall across 12,179 conditional absences. The small fallback and reengagement samples leave substantial uncertainty.
 * The first registered example had 15 prior visit dates and last shopped five days ago. The model gave bread item 856942 a 73.66% repeat probability. It suggested an upcoming product with monitoring as the alternative. A 0.28% overall lapse estimate supplies little reason for an incentive. The notebook reproduces the decision from the stored input fields.
 
 ## 6 · Economic feasibility under hypothetical effects
@@ -200,6 +203,8 @@ A binary programme selects at most one permitted pathway per household date, wit
 | 616 | Retention | 100 | 94.6000 | 250 | 250 | 16 | 61.1337 | 1.9480 | 85.0132 |
 
 All ten portfolios met their limits. Retained denotes assumed incremental household periods. Repeated households can appear twice. Net and cost are modelled CU. Guarded used 30 CU and 100 slots per date with 18% margin. Mixed allowed 200 CU and 400 slots, a 30% margin, a 1.5 multiplier and equal objective weights. This comparison changes multiple assumptions. It cannot isolate budget alone. Per thousand scales 50 CU by the full eligible population per thousand households.
+
+**Population-normalised scenario (Per thousand).** Across both waves, 479 decisions included 28 offers. The budget was 195.90 CU and reserved liability was 178.51 CU. **Expected spending was 116.45 CU** (`cost`) and **hypothetical net contribution was 220.79 CU** (`net`, already after expected spending). The scenario assumes 3.626 incremental retained household periods. Totals sum the unrounded wave values in FINAL_RESULTS.json before rounding currency to two decimals.
 
 Growth and Retention both allow 100 CU and 250 slots per wave. Growth selected 480 household dates and reserved 180.56 of 200 CU. At the assumed response its net is +220.87 CU. Without any incremental effect, the same decisions would cost 117.11 CU at assumed redemption. Retention selects 498 dates and more offers. Its greater assumed retention comes with lower assumed contribution. These figures establish accounting feasibility only.
 
