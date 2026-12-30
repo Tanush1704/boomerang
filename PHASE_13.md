@@ -47,3 +47,21 @@ run(sys.executable, "submission_setup.py", "--reproduce", str(archive))
 ```
 
 A successful reproduction prints **REPRODUCTION OK**. This checks seven published tables within Phase 12 tolerances. See the audit for non-identical artifact hashes and measured local resource use. No unpacking or repacking is required.
+
+## Stage B · Development explanations
+
+Run `python submission_insights.py` from the repository root after generating the trusted development artifacts described in [DEVELOPMENT.md](DEVELOPMENT.md). This regenerates two small, public summaries. No Phase 12 decisions, models or outcome files enter this script.
+
+* The script replays the existing Phase 10 policy on all 9,581 as-of inputs, checking keys, action, reason, alternative and review date. It reads forecast dates from the corrected decision export. It selects one distinct household for each case in notebook order, nearest the within-pool median forest score except for the same-day risk match in B. Ties resolve by cutoff then internal key. The export excludes keys, exact item identifiers and subsequent outcomes. Case labels do not represent a random sample.
+* It replays each saved Phase 6 forest with its original training medians, flags and column order and checks the scores against the development decisions. For each of seven mutually exclusive families, use the same five within-date row permutations (sequential generator seeded 42). Raw values and their missing patterns move together. No refit, calibration, threshold change or new selection follows. The logistic slopes are from the RFM pipeline after standardisation.
+* Average precision loss is measured in percentage points. Frequency (visit and basket counts) helped on all five dates. A loss below zero can reflect unstable associations or sampling noise. Simultaneously disturbing correlated columns across families could produce different conclusions. The individual reasons explain the policy, not a decomposition of the forest's prediction.
+
+## Stage C · Academic submission
+
+[Notebook 13](notebooks/13_Boomerang_Submission.ipynb) is the primary entrypoint. The Stage A notebook above only checks compatibility. Notebook 13 reads the verified research and development summaries at commit `56246378ac2123df28778e0262f1f9c10e0851fc`. The normal run displays previously published metrics, eight illustrative development decisions and seven figures. No locally generated data directory is required. The appendix calls the Stage A launcher only with explicit opt-in.
+
+Business panels reuse the Phase 11 response, offers, objectives and baseline exports. The 300 CU experiment changes capacity and is excluded from the constant-capacity plot. Costs and behavioural effects remain hypothetical. The [executive summary](EXECUTIVE_SUMMARY.md) and [README](README.md) provide shorter routes through the evidence.
+
+## Stage D · Defence and review
+
+Use the [nine-minute presentation](PRESENTATION_GUIDE.md) with the executed notebook and rehearse with the [viva guide](VIVA_GUIDE.md). The [audit](FINAL_AUDIT.md) separates original execution, mechanical reproduction and exploratory results. For hosted verification open the primary notebook via README on a fresh CPU runtime, leave REPRODUCE false, run all cells and confirm seven figures, eight cards and the review-complete message. Record runtime version, warnings and output. Hosted execution remains pending.

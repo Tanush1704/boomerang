@@ -111,3 +111,28 @@ class DevelopmentInsights(unittest.TestCase):
             self.assertAlmostEqual(fold['ap'],metrics.loc[fold['day'],'AP'])
             self.assertEqual(len(fold['drop']),7)
             self.assertTrue(all(len(v)==5 for v in fold['drop'].values()))
+
+
+class SubmissionReview(unittest.TestCase):
+    def test_saved_review(self):
+        import nbformat
+        b = nbformat.read("notebooks/13_Boomerang_Submission.ipynb",4)
+        nbformat.validate(b)
+        code = [c for c in b.cells if c.cell_type=="code"]
+        self.assertIn("REPRODUCE = False", code[-1].source)
+        self.assertTrue(all(c.execution_count for c in code))
+        outputs = [o for c in code for o in c.outputs]
+        self.assertFalse(any(o.output_type=="error" for o in outputs))
+        self.assertEqual(sum("image/png" in o.get("data",{}) for o in outputs),7)
+        self.assertEqual(sum("text/markdown" in o.get("data",{}) for o in outputs),8)
+        self.assertIn("Review complete",outputs[-1].text)
+
+    def test_business_sources(self):
+        import io
+        import json
+        import pandas as pd
+        tables = json.loads(Path("development_tables.json").read_text())
+        for name in ("baselines","response","objectives","sensitivity","offers"):
+            a = pd.read_csv(io.StringIO(tables[name]))
+            b = pd.read_csv(f"data/phase11/{name}.csv")
+            pd.testing.assert_frame_equal(a,b[a.columns])
