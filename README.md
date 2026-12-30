@@ -1,6 +1,6 @@
 # Boomerang — Adaptive Customer Retention Engine
 
-Boomerang investigates two grocery retail decisions. Which regular households are likely to stop shopping? When is a reminder, targeted incentive or no action economically justified? The study will compare historical baselines and calibrated models, then assess retention strategies under explicit cost and response assumptions.
+Boomerang investigates two grocery retail decisions. Which regular households are likely to stop shopping? When is a reminder, targeted incentive or no action economically justified? Phase 6 compares historical baselines and calibrated models. Later phases will assess retention strategies under explicit cost and response assumptions.
 
 **Phase 1 audit.** [The audit notebook](notebooks/01_Data_Audit.ipynb) checks whether the data support these questions. See the [verified findings and review questions](PHASE_1.md). [PROJECT_SPEC.md](PROJECT_SPEC.md) contains the original brief, including the preliminary counts.
 
@@ -20,9 +20,15 @@ See the [executed preparation notebook](notebooks/02_Data_Preparation.ipynb), [r
 
 [Feature dictionary and temporal safeguards](PHASE_5.md) · [Executed notebook](notebooks/05_Feature_Engineering.ipynb). Reuse the Phase 2 release. The two generated Parquet files in `data/features/` contain raw X and separate y keyed by (cut, h). Fit preprocessing separately within each chronological fold.
 
+## Phase 6 development modelling
+
+[Report and selection rationale](PHASE_6.md) · [Executed notebook](notebooks/06_Churn_Modeling.ipynb) · [Fold results](PHASE_6_FOLDS.md)
+
+The development experiment uses only the two Phase 5 matrices. It scores five chronological folds, compares fixed outreach budgets and saves local predictions, fitted fold artifacts and aggregate diagnostics under `data/phase6/`. The reserved period stays locked. Do not load untrusted joblib artifacts.
+
 ## Fresh Google Colab runtime
 
-Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. For Phase 5 before merge select `codex/phase-5-features` on GitHub. Opening a notebook in Colab does not transfer the rest of the repository.
+Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. Opening a notebook in Colab does not transfer the rest of the repository.
 
 1. Download the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). Keep it compressed. For release validation use the audited ZIP with SHA-256 `8def7216cb77b52fc0b013d4673cd1c890fc405594177bd833989d37f6dc0a86`. A repacked or newer release may have different bytes.
 2. In Colab choose **File → Upload notebook** and select `notebooks/01_Data_Audit.ipynb`. In the Files pane upload `audit.py`, `prepare.py`, `requirements-colab.txt` and the ZIP named `thecompletejourney.zip` to the runtime working directory (normally `/content`). Wait for uploads to finish. Notebook 01 requires only `audit.py` among the source modules. Notebook 02 needs both. No Drive mount or Kaggle credentials are needed for this route.
@@ -37,7 +43,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 6. Upload `eda.py` beside the preparation modules. Open `03_Exploratory_Data_Analysis.ipynb` and run all cells with the same files as 02, including the archive. If using another runtime, restore the whole `data/processed/` directory with its manifest and all 13 tables, or regenerate them via 02.
 7. Add `churn.py` to the same files as Phase 3 and run `04_Churn_Definition.ipynb` in order. No Phase 3 runtime state is needed.
 8. Upload `features.py` alongside the Phase 4 modules and run `05_Feature_Engineering.ipynb` with the same ZIP and prepared files. The notebook independently verifies the approved labels.
-9. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+9. For Phase 6 upload `modeling.py`, `evaluation.py` and `test_modeling.py` alongside the modules above. Keep `data/features/X.parquet` and `data/features/y.parquet` from 05. Run `06_Churn_Modeling.ipynb` from the same working directory. Hosted execution remains unverified.
+10. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -63,6 +70,7 @@ Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourn
 ```bash
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/01_Data_Audit.ipynb notebooks/02_Data_Preparation.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 --output-dir=data notebooks/03_Exploratory_Data_Analysis.ipynb notebooks/04_Churn_Definition.ipynb notebooks/05_Feature_Engineering.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/06_Churn_Modeling.ipynb
 python -m unittest discover -v
 ```
 
@@ -73,9 +81,10 @@ python -m unittest discover -v
 | Phase 3 | `python -m unittest -v test_eda` | Three boundary checks and two real-data checks require the verified release for the full module. |
 | Phase 4 | `python -m unittest -v test_churn` | Four boundary tests and two release checks. |
 | Phase 5 | `python -m unittest -v test_features` | Five boundary and leakage checks plus three real-data tests. |
-| Full validation | `python -m unittest discover -v` | All 28 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 6 | `python -m unittest -v test_modeling` | Seven checks requiring the prepared release and the Phase 5 matrices. |
+| Full validation | `python -m unittest discover -v` | All 35 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
-Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02 before full validation.
+Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 before full validation.
 
 ## Roadmap
 
