@@ -26,6 +26,12 @@ See the [executed preparation notebook](notebooks/02_Data_Preparation.ipynb), [r
 
 The development experiment uses only the two Phase 5 matrices. It scores five chronological folds, compares fixed outreach budgets and saves local predictions, fitted fold artifacts and aggregate diagnostics under `data/phase6/`. The reserved period stays locked. Do not load untrusted joblib artifacts.
 
+## Phase 7 partial churn
+
+[Report and anonymised examples](PHASE_7.md) · [Executed notebook](notebooks/07_Partial_Churn.ipynb) · [Category analysis](partial_churn.py)
+
+Use notebook 07 for historical household–category risk conditional on continued grocery shopping. Reuse `data/processed/lines.parquet`, `data/features/y.parquet` and the unmodified `data/phase6/development.csv`. The household overlay uses the existing Phase 6 forest, with RFM logistic retained as fallback and ForestCore as sensitivity. The category model has its own ranking. Recreate missing inputs with 02, 05 and 06 in order as needed. No final-period scoring. Local scores and summaries go under ignored `data/phase7/`.
+
 ## Fresh Google Colab runtime
 
 Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. Opening a notebook in Colab does not transfer the rest of the repository.
@@ -44,7 +50,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 7. Add `churn.py` to the same files as Phase 3 and run `04_Churn_Definition.ipynb` in order. No Phase 3 runtime state is needed.
 8. Upload `features.py` alongside the Phase 4 modules and run `05_Feature_Engineering.ipynb` with the same ZIP and prepared files. The notebook independently verifies the approved labels.
 9. For Phase 6 upload `modeling.py`, `evaluation.py` and `test_modeling.py` alongside the modules above. Keep `data/features/X.parquet` and `data/features/y.parquet` from 05. Run `06_Churn_Modeling.ipynb` from the same working directory. Hosted execution remains unverified.
-10. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+10. For Phase 7 upload `partial_churn.py` and `test_partial_churn.py` beside all earlier modules including modelling and evaluation. Preserve the directory structure above and run all cells of `07_Partial_Churn.ipynb` in order. Download any local outputs before ending the session.
+11. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -71,6 +78,7 @@ Place the audited ZIP at `data/raw/archive.zip` (preferred) or `thecompletejourn
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/01_Data_Audit.ipynb notebooks/02_Data_Preparation.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 --output-dir=data notebooks/03_Exploratory_Data_Analysis.ipynb notebooks/04_Churn_Definition.ipynb notebooks/05_Feature_Engineering.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/06_Churn_Modeling.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/07_Partial_Churn.ipynb
 python -m unittest discover -v
 ```
 
@@ -82,9 +90,10 @@ python -m unittest discover -v
 | Phase 4 | `python -m unittest -v test_churn` | Four boundary tests and two release checks. |
 | Phase 5 | `python -m unittest -v test_features` | Five boundary and leakage checks plus three real-data tests. |
 | Phase 6 | `python -m unittest -v test_modeling` | Seven checks requiring the prepared release and the Phase 5 matrices. |
-| Full validation | `python -m unittest discover -v` | All 35 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 7 | `python -m unittest -v test_partial_churn` | Seven category checks. Retain the Phase 6 development scores. |
+| Full validation | `python -m unittest discover -v` | All 42 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
-Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 before full validation.
+Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 
 ## Roadmap
 
