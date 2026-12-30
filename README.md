@@ -1,9 +1,11 @@
 # Boomerang
 ### Customer churn prediction and personalised retention in grocery retail
 
-[Open the submission in Google Colab](https://colab.research.google.com/github/Tanush1704/boomerang/blob/deced39fc8f2cd512b232667cd2920d4268f749d/notebooks/12_Boomerang.ipynb) · [Read the executed notebook](notebooks/12_Boomerang.ipynb) · [Final research report](PHASE_12.md)
+[Open the submission in Google Colab](https://colab.research.google.com/github/Tanush1704/boomerang/blob/d1b15afbc34603b7e084eb5c2102dd5b4c928515/notebooks/12_Boomerang.ipynb) · [Read the executed notebook](notebooks/12_Boomerang.ipynb) · [Final research report](PHASE_12.md)
 
 **The random forest identified 82 of 164 subsequent eight-week lapses in 391 review slots.** A three-variable logistic model identified 74. The paired 95% interval for the recall difference includes zero. Recommendations are offline candidates. Financial results depend on hypothetical effects and costs.
+
+Across both waves the population-normalised scenario has **116.45 CU in expected spending** and **220.79 CU in hypothetical net contribution**. The [report](PHASE_12.md) explains the difference between all proposed contacts and contacts with recorded returns.
 
 ## Run the submission
 

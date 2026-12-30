@@ -105,9 +105,10 @@ def plot(tables):
     b.set(title="Paired differences and 95% intervals",xlabel="Model minus baseline in percentage points")
     r = tables["policies"].query("policy=='Integrated'").set_index("cut")
     r[["coverage","abstain","quick"]].rename(columns={"coverage":"Contact","abstain":"Abstain",
-        "quick":"Return among contacts"}).mul(100).plot.bar(ax=c,rot=0,color=[green,blue,grey])
+        "quick":"By day 14 among 56-day returners"}).mul(100).plot.bar(ax=c,rot=0,color=[green,blue,grey])
     c.set(title="Proposals and observed 14-day shopping",xlabel="Decision day",ylabel="Percent",ylim=(0,100))
-    c.legend(fontsize=8,loc="upper center")
+    c.legend(fontsize=8,loc="upper center",ncol=3)
+    c.set_ylim(0,110)
     f = tables["economics"].groupby("scenario")[["budget","reserved","cost"]].sum()
     f.rename(columns={"budget":"Budget","reserved":"Reserve","cost":"Expected cost"}).plot.barh(
         ax=d,color=[grey,blue,green])
