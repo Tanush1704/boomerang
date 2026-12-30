@@ -78,3 +78,58 @@ class Development(unittest.TestCase):
         self.assertTrue(m.decide(self.x,"Uniform").contact.all())
         self.assertTrue(d.action.isin(m.catalogue().action).all())
         self.assertFalse(d[["reason","alternative","quality","review_if"]].isna().any().any())
+
+    def test_recovery_export(self):
+        d = self.d
+        self.assertEqual(d.recovery_status.value_counts().to_dict(),
+                         {"applicable":878, "before_coverage":201, "no_recent_return":8502})
+        scored = d.recovery_applicable
+        for field in ["recovery","recovery_prediction_day","recovery_age_days"]:
+            self.assertTrue(d[field].notna().equals(scored))
+        self.assertTrue((d.loc[scored,"recovery_prediction_day"] == d.loc[scored,"t"]).all())
+        self.assertTrue((d.cut[scored]-d.t[scored] == d.recovery_age_days[scored]).all())
+        self.assertTrue(d.loc[d.recovery_status.eq("before_coverage"),"t"].between(253,279).all())
+
+    def test_repeat_floor_offer_reversal(self):
+        low, default, high = [m.decide(self.x,cfg=m.Config(floor=f)) for f in (.35,.50,.65)]
+        self.assertEqual([(int(a.contact.sum()),int(a.hypothetical_benefit.sum()))
+                          for a in (low,default,high)],[(2466,110),(2011,133),(1495,141)])
+        for a,b in [(low,default),(default,high)]:
+            added = b.hypothetical_benefit & ~a.hypothetical_benefit
+            self.assertTrue(a.loc[added,"conflict"].all())
+            self.assertTrue(a.loc[added,"action"].eq("Monitor").all())
+            self.assertFalse(b.loc[added,"due"].any())
+            self.assertFalse((a.hypothetical_benefit & ~b.hypothetical_benefit).any())
+
+    def test_evidence_contract(self):
+        for d in (self.d,m.decide(self.x,"Uniform"),m.decide(self.x,"None")):
+            self.assertTrue(d.evidence_source.eq("observed_history_and_out_of_time_forecasts").all())
+            self.assertTrue(d.action_status.eq("hypothetical_contact").equals(d.contact))
+            self.assertTrue(d.observed_cost.isna().all())
+            self.assertTrue(d.cost_status.eq("unknown").all())
+            self.assertTrue(d.causal_effect_status.eq("unknown").all())
+
+
+class RecoveryAlignment(unittest.TestCase):
+    def test_boundaries_and_household_identity(self):
+        keys = pd.DataFrame({"cut":[336]*4+[504],"h":[1,2,3,4,5]})
+        events = pd.DataFrame({"h":[5,4,3,2,1,1],"t":[504,337,308,309,336,300],
+                               "recovery":[.5,.4,.3,.2,.1,.8]})
+        z = m.align_recovery(keys,events).set_index("h")
+        self.assertEqual(z.recovery.dropna().to_dict(),{1:.1,2:.2,5:.5})
+        self.assertEqual(z.recovery_age_days.dropna().to_dict(),{1:0,2:27,5:0})
+        self.assertTrue(z.loc[[3,4],"t"].isna().all())
+
+    def test_missing_and_invalid_forecasts(self):
+        keys = pd.DataFrame({"cut":[336],"h":[1]})
+        events = pd.DataFrame({"h":[1,1],"t":[300,330],"recovery":[.8,None]})
+        row = m.align_recovery(keys,events).iloc[0]
+        self.assertEqual((row.t,row.recovery_status,row.recovery_applicable),
+                         (330,"missing_prediction",False))
+        for field in ["recovery","recovery_prediction_day","recovery_age_days"]:
+            self.assertTrue(pd.isna(row[field]))
+        for day in [279,505,561]:
+            with self.assertRaises(ValueError):
+                m.align_recovery(keys,events.head(1).assign(t=day))
+        with self.assertRaises(ValueError):
+            m.align_recovery(keys.assign(cut=561),events)

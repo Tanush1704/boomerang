@@ -50,6 +50,23 @@ The [executed notebook](notebooks/10_Retention_Recommendation.ipynb) compares si
 
 Use the Phase 9 inputs above. The first run reconstructs the Phase 8 hierarchy with product identifiers and caches it in `data/phase10/routes.csv`. Allow several minutes and several GB of memory. Regenerate both Phase 9 and 10 route caches if upstream forecasts change. Phase 9 recovery scores are replayed chronologically. Keep `data/phase10/decisions.csv` local. Aggregate audits, anonymised examples and a distribution chart are written alongside it. Run from the repository root using the pinned environment.
 
+## Phase 11 business and budget optimisation
+
+The [executed notebook](notebooks/11_Business_Optimisation.ipynb) compares allocations under explicit cost, response, budget and capacity scenarios. See the [economic assumptions and results](PHASE_11.md), [solver](business_optimisation.py) and [tests](test_business_optimisation.py). No scenario estimates causal uplift or realised profit.
+
+Retain the prepared tables and regenerate `data/phase10/decisions.csv` with the corrected notebook 10 on this branch. Use the existing pinned SciPy environment. Notebook 11 writes local assumptions, comparison tables, charts and the reference portfolio to `data/phase11/`. Keep selected household records local. To try another declared scenario from the repository root run
+
+```python
+import business_optimisation as bo
+
+decisions = bo.load()
+scenario = bo.Scenario(budget=50, normalised=True, capacity=200, weight=0.5)
+portfolio = bo.allocate(decisions, scenario)
+print(bo.metrics(decisions, portfolio, scenario))
+```
+
+Budget is per date in currency units or, with normalisation, per thousand eligible decisions. Row-level reserve is in cents. Every policy must cover full modelled redemption liability within the wave budget. The conservative policy separately caps expected spending at 25% by default. Actual spending and losses can exceed that expected-spending ceiling. The highest-budget comparison changes both budget and capacity to 300 CU and 500 slots per wave, so it cannot isolate the budget effect. The solver permits no contact. Use `menu=()` to exclude monetary offers. Free delivery, fixed value, cashback and membership need explicit menu inclusion and an `extra_delta` scenario.
+
 ## Fresh Google Colab runtime
 
 Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. Opening a notebook in Colab does not transfer the rest of the repository.
@@ -72,7 +89,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 11. For Phase 8 add `replenishment.py` and `test_replenishment.py` beside the earlier modules and preserve the three files listed above. Run all cells of `08_Replenishment_Intelligence.ipynb` in order. Use a CPU runtime with several GB of free memory.
 12. Upload `incentive_dependency.py` and `test_incentive_dependency.py` alongside earlier modules. Keep the inputs listed in Phase 9 above. Run `09_Incentive_Dependency.ipynb` in order in a fresh kernel with the same files.
 13. Upload `retention_recommendation.py` and `test_retention_recommendation.py` beside the preceding modules. Keep the Phase 9 inputs. Run `10_Retention_Recommendation.ipynb` in order.
-14. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+14. Upload `business_optimisation.py` and `test_business_optimisation.py` beside earlier modules. After the corrected notebook 10, run `11_Business_Optimisation.ipynb` in order on a CPU runtime.
+15. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -103,6 +121,7 @@ python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeou
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/08_Replenishment_Intelligence.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/09_Incentive_Dependency.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/10_Retention_Recommendation.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/11_Business_Optimisation.ipynb
 python -m unittest discover -v
 ```
 
@@ -117,8 +136,9 @@ python -m unittest discover -v
 | Phase 7 | `python -m unittest -v test_partial_churn` | Seven category checks. Retain the Phase 6 development scores. |
 | Phase 8 | `python -m unittest -v test_replenishment` | Seven checks using the prepared lines and Phase 5 feature keys. |
 | Phase 9 | `python -m unittest -v test_incentive_dependency` | Eight recovery, chronology and integration checks with the Phase 9 inputs above. |
-| Phase 10 | `python -m unittest -v test_retention_recommendation` | Eight checks covering lifecycle, routing, time boundaries and decision integrity. |
-| Full validation | `python -m unittest discover -v` | All 65 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 10 | `python -m unittest -v test_retention_recommendation` | Thirteen checks covering lifecycle, routing, recovery alignment, offer sensitivity and evidence provenance. |
+| Phase 11 | `python -m unittest -v test_business_optimisation` | Fourteen checks including accounting, chronology, feasible allocations, enumeration and sensitivity. |
+| Full validation | `python -m unittest discover -v` | All 84 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 

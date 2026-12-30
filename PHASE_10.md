@@ -16,6 +16,8 @@ The catalogue includes no action, monitoring, abstention, recovery monitoring, r
 
 ## 2. Aligning evidence without blending probabilities
 
+The episode day `t` remains visible even without a forecast. Only an available Phase 9 score has a `recovery_prediction_day` and `recovery_age_days` (cutoff minus prediction day, inclusive range 0–27). The 56-day outcome clock starts after that original prediction day. `recovery_applicable` signals a usable dated score. The companion `recovery_status` distinguishes applicable, no_recent_return, before_coverage and missing_prediction. Never carry a score forward from a different episode. The 201 before-coverage episodes occurred on days 253–279. They still qualify for monitoring.
+
 * Phase 6 Forest measures absence of grocery visits for the next 56 days. The review band uses the top 10% within each date, following the earlier capacity benchmark.
 * Phase 7 Logistic measures 56-day category absence conditional on continued grocery activity. Rank the original eligible category population before matching the selected department and commodity. A missing match conveys no category risk information. Other categories may also merit attention.
 * Phase 8 selects the highest 14-day repeat probability within the first available tier. Preserve the five-gap minimum and 0.20 route floor. Exact products precede category fallback. Pooled broad evidence and abstentions cannot drive personalised item or category contact. The selected tier fixes the target grain. Weak regularity suppresses that route without searching for a more convenient target.
@@ -83,6 +85,8 @@ Only after selection do we join actual visits in complete 56-day follow-up. Cove
 
 ## 5. Robustness and unsuccessful choices
 
+**Offer allocation can move against outreach volume.** Raising the repeat floor from 0.35 to 0.50 to 0.65 reduces contacts from 2,466 to 2,011 to 1,495 while increasing hypothetical offers from 110 to 133 to 141. The 23 and then 8 extra offers previously triggered conflict monitoring. A higher threshold removes the due flag, allowing the existing high-risk and decline gates to apply. In this sweep the offer count rises monotonically with the floor. The counterintuitive result is that stricter repeat screening does not monotonically reduce every intervention type. Track both volumes separately.
+
 Contact agreement includes joint silence. Integrated and risk-only disagree on 24.7% of dates. Integrated and reminders disagree on 19.0%. Reminder-only generates 3,023 contacts and 93.1% show quick returns. Integrated reduces volume while still flagging 88.0% quick returns. Its product relevance is 74.3% versus 54.2% for category fallback. Different selection and denominators prevent direct attribution to forecast grain. Only 31 of 104 reengagement targets subsequently show partial absence. These opportunities merit review before deployment.
 
 Integrated contact coverage falls from 25.3% to 16.8%. Household frequency bands separate near-minimum histories, intermediate histories and roughly weekly or more active shoppers. Contacts concentrate in the last group, where quick returns reach 94.1%. Three exact targets in the lowest band provide very little evidence. Both population mix and forecast drift could contribute. Recheck coverage and calibration before changing thresholds.
@@ -141,6 +145,8 @@ For each pattern select the middle row ordered by repeat score, date and anonymo
 * Sparse has four visits. An overall warning alone cannot clear the evidence gate. Defer the reminder pending further history.
 
 ## 7. Adaptive lifecycle and downstream contract
+
+Every candidate records `evidence_source` for historical observations and out-of-time forecasts. Visit counts and sales are observations. Forest, Logistic, prob and recovery are predictions. `action_status` separates hypothetical_contact from passive_proposal. Neither implies delivery. `hypothetical_benefit` flags the narrower financial subset. `observed_cost` stays null, with `cost_status` and `causal_effect_status` both unknown, including for passive choices. A cost supplied to the catalogue is an assumption in a separate field and cannot establish realised cost or effectiveness.
 
 The cross-sectional candidate is a proposal. It grants no contact or payment authority. Keep an independent Stage per household for a future authorised episode. Monitoring can move to one reminder after disengagement. An initial incentive additionally requires continued disengagement, zero visits since review and explicit authorisation. Permit one continuation for persistent disengagement. Two visit dates at review can trigger reduction, reflecting repeated purchasing evidence. This short operational check is weaker than the full Phase 9 endpoint. Withdraw on the next reduced review, a duration cap, verified expiry or loss of authorisation. Do not increase a reduced rate.
 

@@ -125,6 +125,29 @@ def routes():
     return z.rename(columns={"gaps":"repeat_gaps"})
 
 
+def align_recovery(keys, events):
+    """Use the latest visible episode, even when it lacks a forecast."""
+    if (not keys.cut.isin(DATES).all() or keys.duplicated(KEY).any()
+            or events.duplicated(["h","t"]).any() or not events.t.between(113,560).all()):
+        raise ValueError("Invalid development keys or episodes")
+    scored = events.recovery.notna()
+    covered = pd.Series(False, index=events.index)
+    for start, stop in recovery.FOLDS:
+        covered |= events.t.between(start, stop)
+    if (scored & (~covered | ~events.recovery.between(0,1))).any():
+        raise ValueError("Invalid out-of-time recovery forecast")
+    last = pd.merge_asof(keys[KEY].sort_values("cut"),
+                         events[["h","t","recovery"]].sort_values("t"),
+                         left_on="cut", right_on="t", by="h", direction="backward", tolerance=27)
+    last["recovery_applicable"] = last.recovery.notna()
+    last["recovery_prediction_day"] = last.t.where(last.recovery_applicable).astype("Int64")
+    last["recovery_age_days"] = last.cut - last.recovery_prediction_day
+    last["recovery_status"] = np.select(
+        [last.t.isna(), last.t.lt(recovery.FOLDS[0][0]), last.recovery.isna()],
+        ["no_recent_return", "before_coverage", "missing_prediction"], "applicable")
+    return last
+
+
 def intelligence():
     z = rp.integration(routes().assign(wait_days=np.nan)).drop(columns=["hit","wait_days","state"])
     with recovery.connect() as db:
@@ -133,10 +156,10 @@ def intelligence():
         events = recovery.history(db,recovery.episodes(db))
         labels = recovery.outcomes(db,events,56)
         _, p = recovery.experiment(labels)
-        events["recovery"] = p.History
-    # Attach only the last qualifying return visible in the preceding four weeks.
-    last = pd.merge_asof(z[KEY].sort_values("cut"),events[["h","t","recovery"]].sort_values("t"),
-                         left_on="cut",right_on="t",by="h",direction="backward",tolerance=27)
+        # Phase 9 returns indices into labels. Bind to episode keys before joining.
+        forecasts = labels.loc[p.index, ["h","t"]].assign(recovery=p.History)
+        events = events.merge(forecasts, on=["h","t"], how="left", validate="1:1")
+    last = align_recovery(z, events)
     return (z.merge(a.drop(columns="t"),on=KEY,validate="1:1")
             .merge(last,on=KEY,validate="1:1").sort_values(KEY).reset_index(drop=True))
 
@@ -202,6 +225,11 @@ def decide(x, policy="Integrated", cfg=Config()):
     d["target_item"] = d.item.where(target & ~d.action.eq("Reengage"))
     d["contact"] = ~d.action.isin(PASSIVE)
     d["hypothetical_benefit"] = d.action.eq(cfg.offer)
+    d["evidence_source"] = "observed_history_and_out_of_time_forecasts"
+    d["action_status"] = np.where(d.contact, "hypothetical_contact", "passive_proposal")
+    d["observed_cost"] = np.nan
+    d["cost_status"] = "unknown"
+    d["causal_effect_status"] = "unknown"
     d["alternative"] = np.select([d.hypothetical_benefit,d.contact,d.action.eq("Monitor")],
                                   ["Reminder","Monitor","No action"],"Monitor")
     d["review_day"] = d.cut + cfg.review
