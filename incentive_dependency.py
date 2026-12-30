@@ -21,31 +21,33 @@ WINDOWS = (28, 56, 84)
 FOLDS = ((280, 335), (336, 391), (392, 447), (448, 504))
 
 
-def connect():
+def connect(*, through=560):
+    if through not in (560,616,655,672,711):
+        raise ValueError("Unknown observation boundary")
     db = duckdb.connect(config={"threads": 2, "memory_limit": "2GB"})
-    db.execute("""CREATE TABLE l AS SELECT household_key h, day d, basket_id,
+    db.execute(f"""CREATE TABLE l AS SELECT household_key h, day d, basket_id,
         department dept, commodity_desc cat, product_id, store_id, week_no,
         sales_value sales, has_retail retail, has_coupon coupon, has_match matched,
         has_retail OR has_coupon OR has_match adj, positive_retail,
         retail_disc,coupon_disc,coupon_match_disc
-        FROM 'data/processed/lines.parquet' WHERE day BETWEEN 1 AND 560
+        FROM 'data/processed/lines.parquet' WHERE day BETWEEN 1 AND {through}
         AND quantity>0 AND activity='grocery'""")
     db.execute("""CREATE TABLE visits AS SELECT h,d,count(*) n,sum(sales) sales,
         sum(adj) a,sum(coupon) coupons,sum(retail) retailers,sum(matched) matches,
         count(distinct (dept,cat)) variety,
         d-lag(d) OVER(PARTITION BY h ORDER BY d) gap
         FROM l GROUP BY h,d""")
-    db.execute("""CREATE TABLE red AS SELECT household_key h,day d,campaign,
+    db.execute(f"""CREATE TABLE red AS SELECT household_key h,day d,campaign,
         eligible_count,discounted_count,any_coupon
-        FROM 'data/processed/redemptions.parquet' WHERE day BETWEEN 1 AND 560""")
-    db.execute("""CREATE TABLE assigned AS SELECT household_key h,a.campaign AS campaign,
+        FROM 'data/processed/redemptions.parquet' WHERE day BETWEEN 1 AND {through}""")
+    db.execute(f"""CREATE TABLE assigned AS SELECT household_key h,a.campaign AS campaign,
         c.description kind,start_day s,end_day e,end_day-start_day+1 duration,
         coalesce(uses,0) uses
         FROM 'data/processed/assignments.parquet' a
         JOIN 'data/processed/campaigns.parquet' c USING(campaign)
         LEFT JOIN (SELECT h,campaign,count(*) uses FROM red GROUP BY ALL) r
         ON r.h=a.household_key AND r.campaign=a.campaign
-        WHERE start_day>=1 AND end_day BETWEEN start_day AND 560""")
+        WHERE start_day>=1 AND end_day BETWEEN start_day AND {through}""")
     return db
 
 
@@ -85,9 +87,9 @@ def episodes(db):
         FROM visits WHERE gap>=29 AND d>=113 ORDER BY d,h""").df()
 
 
-def history(db, anchors):
+def history(db, anchors, *, final=False):
     """Prior 112 days excluding anchor. No post-anchor data or assignment outcomes."""
-    if not anchors.t.between(113,END).all():
+    if not anchors.t.between(113,655 if final else END).all():
         raise ValueError("Outside development")
     keys = anchors[["h","t"]].drop_duplicates()
     hist = db.execute("""WITH past AS (
@@ -116,11 +118,12 @@ def history(db, anchors):
     return anchors.merge(hist,on=["h","t"],how="left",validate="m:1")
 
 
-def outcomes(db, anchors, w):
+def outcomes(db, anchors, w, *, final=False):
     """Retain incomplete windows as unknown even when early returns are visible."""
-    if w not in WINDOWS or not anchors.t.between(1,END).all():
+    end = 711 if final else END
+    if w not in WINDOWS or not anchors.t.between(1,end).all():
         raise ValueError("Invalid recovery window")
-    keys = anchors.loc[anchors.t+w<=END,["h","t"]].drop_duplicates()
+    keys = anchors.loc[anchors.t+w<=end,["h","t"]].drop_duplicates()
     # Each anchor is itself day zero. Campaign end need not be a shopping day.
     follow = db.execute(f"""WITH obs AS (
         SELECT k.h,t,d,n,a,sales,d-coalesce(lag(d) OVER(PARTITION BY k.h,t ORDER BY d),t)-1 quiet

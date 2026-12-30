@@ -149,8 +149,8 @@ def price(d, name, s):
     return a
 
 
-def candidates(d,s):
-    if (not d.cut.isin(policy.DATES).all() or d.duplicated(policy.KEY).any()
+def candidates(d,s, *, final=False):
+    if (not d.cut.isin((560,616) if final else policy.DATES).all() or d.duplicated(policy.KEY).any()
             or not d.policy.eq("Integrated").all() or not d.freq.ge(4).all()
             or not np.isfinite(d.value112).all() or not d.action.isin(policy.PASSIVE+(
                 "Product","Category","Reengage","Reminder","Percentage")).all()
@@ -237,8 +237,8 @@ def choose(a,n,s,method="Optimised"):
     return z
 
 
-def allocate(d,s,method="Optimised"):
-    a = candidates(d,s)
+def allocate(d,s,method="Optimised", *, final=False):
+    a = candidates(d,s,final=final)
     waves = [choose(a[a.cut==day],len(g),s,method) for day,g in d.groupby("cut")]
     return pd.concat(waves,ignore_index=True)
 
