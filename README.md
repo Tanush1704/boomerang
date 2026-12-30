@@ -32,6 +32,12 @@ The development experiment uses only the two Phase 5 matrices. It scores five ch
 
 Use notebook 07 for historical household–category risk conditional on continued grocery shopping. Reuse `data/processed/lines.parquet`, `data/features/y.parquet` and the unmodified `data/phase6/development.csv`. The household overlay uses the existing Phase 6 forest, with RFM logistic retained as fallback and ForestCore as sensitivity. The category model has its own ranking. Recreate missing inputs with 02, 05 and 06 in order as needed. No final-period scoring. Local scores and summaries go under ignored `data/phase7/`.
 
+## Phase 8 replenishment intelligence
+
+[Report and anonymised cases](PHASE_8.md) · [Executed notebook](notebooks/08_Replenishment_Intelligence.ipynb) · [Forecasts and evaluation](replenishment.py)
+
+To reproduce only Phase 8, reuse the verified `data/processed/lines.parquet`, `data/phase6/development.csv` and `data/phase7/scores.csv` from the same release. Restore missing inputs with notebooks 02, 05, 06 and 07 as needed. The earlier model outputs are used only for the interaction analysis. From the repository root, activate the environment below and run the 08 command alone. Local aggregate tables and the comparison plot go to `data/phase8/`. The comparison uses repeated household decisions through day 504 and follow-up of at most 28 days.
+
 ## Fresh Google Colab runtime
 
 Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. Opening a notebook in Colab does not transfer the rest of the repository.
@@ -51,7 +57,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 8. Upload `features.py` alongside the Phase 4 modules and run `05_Feature_Engineering.ipynb` with the same ZIP and prepared files. The notebook independently verifies the approved labels.
 9. For Phase 6 upload `modeling.py`, `evaluation.py` and `test_modeling.py` alongside the modules above. Keep `data/features/X.parquet` and `data/features/y.parquet` from 05. Run `06_Churn_Modeling.ipynb` from the same working directory. Hosted execution remains unverified.
 10. For Phase 7 upload `partial_churn.py` and `test_partial_churn.py` beside all earlier modules including modelling and evaluation. Preserve the directory structure above and run all cells of `07_Partial_Churn.ipynb` in order. Download any local outputs before ending the session.
-11. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+11. For Phase 8 add `replenishment.py` and `test_replenishment.py` beside the earlier modules and preserve the three files listed above. Run all cells of `08_Replenishment_Intelligence.ipynb` in order. Use a CPU runtime with several GB of free memory.
+12. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -79,6 +86,7 @@ python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeou
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=600 --output-dir=data notebooks/03_Exploratory_Data_Analysis.ipynb notebooks/04_Churn_Definition.ipynb notebooks/05_Feature_Engineering.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/06_Churn_Modeling.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/07_Partial_Churn.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/08_Replenishment_Intelligence.ipynb
 python -m unittest discover -v
 ```
 
@@ -91,7 +99,8 @@ python -m unittest discover -v
 | Phase 5 | `python -m unittest -v test_features` | Five boundary and leakage checks plus three real-data tests. |
 | Phase 6 | `python -m unittest -v test_modeling` | Seven checks requiring the prepared release and the Phase 5 matrices. |
 | Phase 7 | `python -m unittest -v test_partial_churn` | Seven category checks. Retain the Phase 6 development scores. |
-| Full validation | `python -m unittest discover -v` | All 42 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 8 | `python -m unittest -v test_replenishment` | Seven checks using the prepared lines and Phase 5 feature keys. |
+| Full validation | `python -m unittest discover -v` | All 49 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 
