@@ -44,6 +44,12 @@ The [executed notebook](notebooks/09_Incentive_Dependency.ipynb) and [report](PH
 
 Run [the implementation](incentive_dependency.py) through notebook 09 with the prepared tables in `data/processed`, `data/phase6/development.csv`, `data/phase7/scores.csv` and `data/phase8/fallback.csv`. Restore missing outputs from the earlier notebooks in order. Without the optional local `data/phase9/routes.csv` cache, 09 replays the chronological Phase 8 predictions. Use a fresh cache if inputs change. Keep generated household records local.
 
+## Phase 10 personalised recommendations
+
+The [executed notebook](notebooks/10_Retention_Recommendation.ipynb) compares six candidate policies on the same development population. See the [report and decision schema](PHASE_10.md), [engine](retention_recommendation.py) and [tests](test_retention_recommendation.py). All benefits and lifecycle schedules are hypothetical. No offers are sent.
+
+Use the Phase 9 inputs above. The first run reconstructs the Phase 8 hierarchy with product identifiers and caches it in `data/phase10/routes.csv`. Allow several minutes and several GB of memory. Regenerate both Phase 9 and 10 route caches if upstream forecasts change. Phase 9 recovery scores are replayed chronologically. Keep `data/phase10/decisions.csv` local. Aggregate audits, anonymised examples and a distribution chart are written alongside it. Run from the repository root using the pinned environment.
+
 ## Fresh Google Colab runtime
 
 Use Python 3.12 where available. Open the notebooks and download the supporting files from the **same revision**. Opening a notebook in Colab does not transfer the rest of the repository.
@@ -65,7 +71,8 @@ Use Python 3.12 where available. Open the notebooks and download the supporting 
 10. For Phase 7 upload `partial_churn.py` and `test_partial_churn.py` beside all earlier modules including modelling and evaluation. Preserve the directory structure above and run all cells of `07_Partial_Churn.ipynb` in order. Download any local outputs before ending the session.
 11. For Phase 8 add `replenishment.py` and `test_replenishment.py` beside the earlier modules and preserve the three files listed above. Run all cells of `08_Replenishment_Intelligence.ipynb` in order. Use a CPU runtime with several GB of free memory.
 12. Upload `incentive_dependency.py` and `test_incentive_dependency.py` alongside earlier modules. Keep the inputs listed in Phase 9 above. Run `09_Incentive_Dependency.ipynb` in order in a fresh kernel with the same files.
-13. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
+13. Upload `retention_recommendation.py` and `test_retention_recommendation.py` beside the preceding modules. Keep the Phase 9 inputs. Run `10_Retention_Recommendation.ipynb` in order.
+14. For full checks upload `test_infrastructure.py`, `test_release.py`, `test_eda.py` `test_churn.py` and `test_features.py` beside the modules in the same runtime as the prepared files. Run this cell so a failed command raises a notebook error. Download any results you need before the runtime expires.
 
    ```python
    import subprocess
@@ -95,6 +102,7 @@ python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeou
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=900 --output-dir=data notebooks/07_Partial_Churn.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/08_Replenishment_Intelligence.ipynb
 python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/09_Incentive_Dependency.ipynb
+python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=data notebooks/10_Retention_Recommendation.ipynb
 python -m unittest discover -v
 ```
 
@@ -109,7 +117,8 @@ python -m unittest discover -v
 | Phase 7 | `python -m unittest -v test_partial_churn` | Seven category checks. Retain the Phase 6 development scores. |
 | Phase 8 | `python -m unittest -v test_replenishment` | Seven checks using the prepared lines and Phase 5 feature keys. |
 | Phase 9 | `python -m unittest -v test_incentive_dependency` | Eight recovery, chronology and integration checks with the Phase 9 inputs above. |
-| Full validation | `python -m unittest discover -v` | All 57 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 10 | `python -m unittest -v test_retention_recommendation` | Eight checks covering lifecycle, routing, time boundaries and decision integrity. |
+| Full validation | `python -m unittest discover -v` | All 65 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 
