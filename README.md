@@ -1,7 +1,7 @@
 # Boomerang
 ### Predicting grocery nonreturn and choosing when to intervene
 
-[**Open the submission in Colab**](https://colab.research.google.com/github/Tanush1704/boomerang/blob/a64fc1cf2491992a5584e68ea3b0cd6b680ce242/notebooks/13_Boomerang_Submission.ipynb) · [Read the executed notebook](notebooks/13_Boomerang_Submission.ipynb) · [Executive summary](EXECUTIVE_SUMMARY.md)
+[**Open the submission in Colab**](https://colab.research.google.com/github/Tanush1704/boomerang/blob/6d9a5bf3165dc516a21e73fdedd9052fc19f2574/notebooks/13_Boomerang_Submission.ipynb) · [Read the executed notebook](notebooks/13_Boomerang_Submission.ipynb) · [Executive summary](EXECUTIVE_SUMMARY.md)
 
 **A forest found 82 of 164 eight-week grocery lapses in 391 review slots.** A simpler recency, frequency and monetary value model found 74. The paired 95% interval for the difference includes zero. Of the 391 flagged decisions, 309 still had a visit. Who actually benefits from contact remains an open experimental question.
 
