@@ -1,36 +1,38 @@
 # Boomerang
-### Customer churn prediction and personalised retention in grocery retail
+### Predicting grocery nonreturn and choosing when to intervene
 
-[Open the submission in Google Colab](https://colab.research.google.com/github/Tanush1704/boomerang/blob/d1b15afbc34603b7e084eb5c2102dd5b4c928515/notebooks/12_Boomerang.ipynb) · [Read the executed notebook](notebooks/12_Boomerang.ipynb) · [Final research report](PHASE_12.md)
+[**Open the submission in Colab**](https://colab.research.google.com/github/Tanush1704/boomerang/blob/a64fc1cf2491992a5584e68ea3b0cd6b680ce242/notebooks/13_Boomerang_Submission.ipynb) · [Read the executed notebook](notebooks/13_Boomerang_Submission.ipynb) · [Executive summary](EXECUTIVE_SUMMARY.md)
 
-**The random forest identified 82 of 164 subsequent eight-week lapses in 391 review slots.** A three-variable logistic model identified 74. The paired 95% interval for the recall difference includes zero. Recommendations are offline candidates. Financial results depend on hypothetical effects and costs.
+**A forest found 82 of 164 eight-week grocery lapses in 391 review slots.** A simpler recency, frequency and monetary value model found 74. The paired 95% interval for the difference includes zero. Of the 391 flagged decisions, 309 still had a visit. Who actually benefits from contact remains an open experimental question.
 
-Across both waves the population-normalised scenario has **116.45 CU in expected spending** and **220.79 CU in hypothetical net contribution**. The [report](PHASE_12.md) explains the difference between all proposed contacts and contacts with recorded returns.
+## Start here
 
-## Run the submission
+1. Read the saved notebook outputs or open Colab on a CPU runtime. Select **Runtime → Run all** with `REPRODUCE = False`. Review uses a public Git checkout and published outputs. No raw dataset, Drive mount or fitting is needed. Hosted Colab verification is pending. If the link fails, download the notebook and use **File → Upload notebook**.
+2. Compare cases A and B in section 5. On day 392, A had 20.42% predicted risk and qualified for offer review after 37 silent days. B had 18.87% risk but adjusted lines exceeded 60% and recorded sales fell below the value gate. The policy proposed monitoring.
+3. See section 6 for hypothetical costs and section 7 for observed evaluation. Across both waves the population-normalised scenario has **116.45 CU expected spending** and **220.79 CU hypothetical net contribution**. No offers were delivered.
 
-1. Open notebook 12 above on a fresh CPU runtime. The notebook fetches the pinned public code and installs its dependencies. No earlier notebooks are required.
-2. Choose automatic download, upload or Drive in the first cell. Use the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). For Drive, save it at `MyDrive/Boomerang/archive.zip`. If you have the six original parts, concatenate aa through af in order without extracting or repacking them.
-3. Select **Runtime → Run all**. Allow several GB of temporary space and time for preparation and fitting. After a disconnected runtime, start again from cell one. Save a copy of the executed notebook outside the runtime.
+## How the system works
 
-The notebook verifies the archive, prepares 13 tables, trains on development history, writes predictions before evaluating, checks the published aggregates and walks through one anonymised recommendation. An existing completed workspace verifies saved outputs. A fresh workspace reproduces the fixed analysis. No new model selection is performed. Hosted Colab execution was unavailable during verification. Local verification used Python 3.12 and Jupyter.
+Historical visits → regular-customer eligibility → household lapse, conditional category absence, replenishment and recovery forecasts → evidence checks → contact, monitor, abstain or pass → budget and capacity checks.
 
-## Local reproduction
+The retailer can lose a category while retaining a shopper. It can also suggest a timely item to a low-risk household. The system separates those decisions and preserves missing evidence. Panel absence cannot establish permanent churn, incentive dependence or treatment response.
 
-Place the original archive at `data/raw/archive.zip` in a clean checkout and run from the repository root.
+## Independent reproduction
+
+Use the original [Complete Journey ZIP](https://www.kaggle.com/datasets/frtgnn/dunnhumby-the-complete-journey). If supplied in six parts, concatenate aa through af in order without repacking. The notebook appendix accepts automatic download, upload, Drive or local path. Set the switch to true only for a new isolated frozen reproduction. Save your notebook and ZIP outside Colab before disconnecting. Restart from cell one after reconnection.
+
+From the repository root with Python 3.11+ on Linux x86-64, choose the appropriate command.
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1800 --output-dir=data notebooks/12_Boomerang.ipynb
-python -m unittest -v test_submission
+python3 submission_setup.py                           # read published results
+python3 submission_setup.py --check                   # isolated compatibility check
+python3 submission_setup.py --reproduce /path/to/archive.zip
 ```
 
-Never load another party's local model or prediction cache. For the complete 91-test research suite, also generate the earlier development outputs following [the development guide](DEVELOPMENT.md). Run development notebooks in a separate checkout if preserving the byte-level archive of an original run.
+The last command rebuilds in a fresh directory using managed Python 3.12.14 and compares seven tables. Keep temporary data private. The [verification record](FINAL_AUDIT.md) details numerical tolerances, resource use and corrected timing denominators.
 
-## Evidence and reproducibility
+## Supporting evidence
 
-[Assignment](PROJECT_SPEC.md) · [Committed protocol](FINAL_PROTOCOL.md) · [Configuration](FINAL_CONFIG.json) · [Original checksums](FROZEN.sha256) · [Aggregate results](FINAL_RESULTS.json) · [Supporting studies 1–11](DEVELOPMENT.md)
-
-The evaluation was registered at commit `5a98459`. Household decisions are dated 560 and 616, and the latest recovery episode is dated 655. All 56-day outcomes end by day 711. See [the final report](PHASE_12.md) for assumptions, uncertainty and limitations.
+- [Assignment](PROJECT_SPEC.md) · [Frozen protocol](FINAL_PROTOCOL.md) · [Configuration](FINAL_CONFIG.json) · [Checksums](FROZEN.sha256) · [Published aggregates](FINAL_RESULTS.json)
+- [Original academic report](PHASE_12.md) · [Original execution](notebooks/12_Boomerang.ipynb) · [Development guide](DEVELOPMENT.md) · [Phase 13 methods](PHASE_13.md)
+- [Presentation](PRESENTATION_GUIDE.md) · [Viva questions](VIVA_GUIDE.md)
