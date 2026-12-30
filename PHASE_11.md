@@ -36,7 +36,10 @@ Offer only the approved Phase 10 candidate plus an optional lower-commitment rem
 
 For each date independently solve a binary multiple-choice knapsack. Each household can select at most one pathway, including the implicit all-zero pass. Sum of reserved cents cannot exceed the date budget. Total booked slots cannot exceed capacity. A pathway may include two or more staged reviews. No budget carries forward. The next decision is 56 days later. No model feedback, fatigue or cross-wave treatment history is simulated.
 
-Maximise the sum of (1−w) × net + w × 50 × delta. The 50 CU preference scale equals the reference reminder cost per assumed incremental period. It is adjustable. At w=0 maximise contribution, at w=1 maximise assumed retention. Intermediate weights trade the two. The conservative variant instead maximises net at one quarter response and caps expected cost at 25% of the budget, limiting loss at zero response under assumed redemption. This cannot guarantee a loss bound under adverse response or unexpected redemption.
+Maximise the sum of (1−w) × net + w × 50 × delta. The 50 CU preference scale equals the reference reminder cost per assumed incremental period. It is adjustable. At w=0 maximise contribution, at w=1 maximise assumed retention. Intermediate weights trade the two. The conservative variant maximises net at one quarter of the assumed response. Two constraints apply independently in each wave.
+
+* **Expected spending** includes committed operations and probability-weighted redemptions. The conservative policy caps this amount at 25% of the wave budget by default. The parameter `loss_fraction` controls this share. Actual spending may exceed this expected amount. Real-world losses can exceed this limit.
+* **Maximum reserved liability** assumes all possible stages redeem in full under the stated contractual caps. Every policy must reserve this amount within 100% of the wave budget. With a 100 CU budget, an expected cost of 20 CU and a reserve of 80 CU meet both constraints, even though the reserve exceeds 25 CU.
 
 SciPy MILP calls HiGHS with binary bounds and zero relative gap. Drop nonpositive scores since passing is feasible. Stable household and instrument ordering and a tiny reserve penalty (at most 1e−9 across a feasible portfolio) favour lower exposure within numerical tolerance. Residual ties use the pinned solver's choice. Equivalent portfolios can differ across solver versions. Reject unsuccessful solves, duplicate awards and overspending. A regression test compares the solver with enumeration on a small real subset.
 
@@ -50,7 +53,7 @@ SciPy MILP calls HiGHS with binary bounds and zero relative gap. Drop nonpositiv
 
 ## 4. Operating settings and scale
 
-Guarded uses 30 CU and 100 slots per wave, an 18% margin, unit lifetime and conservative loss protection. Growth uses 100 CU, 250 slots, 25% margin and contribution ranking. Mixed uses 200 CU, 400 slots, 30% margin, lifetime 1.5 and equal objective weights. The latter two permit the entire reserve to be exposed. These are joint changes in operating assumptions. Separate one-factor experiments isolate drivers.
+Guarded uses 30 CU and 100 slots per wave, an 18% margin, unit lifetime and a 7.50 CU expected-spending ceiling alongside the 30 CU full-liability ceiling. Growth uses 100 CU, 250 slots, 25% margin and contribution ranking. Mixed uses 200 CU, 400 slots, 30% margin, lifetime 1.5 and equal objective weights. The latter two permit the entire reserve to be exposed. These are joint changes in operating assumptions. Separate one-factor experiments isolate drivers.
 
 The normalised alternative uses 50 CU per thousand Phase 6 eligible decision records at each date, close to 100 CU for two thousand households. It provides 479.05 CU across dates versus 500 CU fixed. The denominator includes passive decisions so changes in the candidate policy do not automatically increase resources.
 
@@ -65,7 +68,7 @@ Tables sum across waves. Decisions count selected household periods, homes count
 
 ## 5. Baselines under common ceilings
 
-The first three ceilings are 25, 100 and 200 CU per date with 250 slots. A separate saturation experiment uses 300 CU and 500 slots so all 2,011 contact candidates can receive equal reminders. Compare methods within each setting. The last step changes capacity too.
+The first three ceilings are 25, 100 and 200 CU per date with 250 slots. A separate saturation experiment uses 300 CU and 500 slots so all 2,011 contact candidates can receive equal reminders. Compare methods within each setting. The highest-budget experiment doubles contact capacity from 250 to 500 slots per wave. Its difference from the preceding setting cannot be attributed to budget alone. The chart pairs per-wave limits with net totals across five waves.
 
 * Equal gives each eligible date an identical reminder. When resources bind, ration by a seeded permutation (110) per wave.
 * Risk and Value prioritise descending Forest and recorded sales respectively. Use the primary suggestion and the first allowed offer size. Neither ordering assumes those quantities are response probabilities.
@@ -104,7 +107,7 @@ At 25 CU, risk ranking gives slightly negative aggregate net while historical va
 
 ## 6. Contribution versus retention
 
-At 100 CU and 250 slots, moving from financial to retention priority raises assumed incremental household periods from 8.950 to 11.296 while reducing net from 652.13 to 506.65 CU. The intermediate solutions illustrate attainable trade-offs. They do not enumerate every efficient integer solution. Guard deliberately trades away both reference objectives for downside control. Its metrics below use the same reference response as the others.
+At 100 CU and 250 slots, moving from financial to retention priority raises assumed incremental household periods from 8.950 to 11.296 while reducing net from 652.13 to 506.65 CU. The intermediate solutions illustrate attainable trade-offs. They do not enumerate every efficient integer solution. Guard accepts lower values of both reference objectives to restrict expected spending under the assumed redemption rates. Its metrics below use the same reference response as the others.
 
 Frequent means 12 or more visits in 112 days, following Phase 10. High value marks 500 recorded sales units, a round concentration diagnostic. Both are fractions of selected decisions. Share top is the ten highest-cost households' share of expected spending across all dates. The reference allocation favours frequent shoppers, including people who may already be likely to buy. This concentration follows mechanically from the value proxy and constant action effects. Review equity and relevance before testing.
 
@@ -231,7 +234,7 @@ The solver can enforce the assumed constraints. It cannot identify the commercia
 
 ## Reproduction checks and sample allocations
 
-All 70 original checks and 12 new checks passed. The notebook replay reproduced every shared field in the reference selections and ten comparison and audit tables exactly. The 60 labelled portfolio runs include matched controls and repeated reference settings. The separate offer illustrations price the full candidate cohort without applying a spending ceiling.
+All 82 checks from the original Phase 11 submission and two review regressions passed. The review replay reproduced all 13 CSV files byte for byte against commit 126ca63, including assumptions, selected decisions and all reported tables. Only the presentation of the budget comparison changed. The 60 labelled portfolio runs include matched controls and repeated reference settings. The separate offer illustrations price the full candidate cohort without applying a spending ceiling.
 
 Below are the middle observations by historical sales within each selected instrument, using household and date to break ties. The reserve column converts cents to CU. The decision code retains all historical fields locally. These anonymised extracts include no household identifiers.
 

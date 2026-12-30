@@ -65,7 +65,7 @@ portfolio = bo.allocate(decisions, scenario)
 print(bo.metrics(decisions, portfolio, scenario))
 ```
 
-Budget is per date in currency units or, with normalisation, per thousand eligible decisions. Row-level reserve is in cents. The solver permits no contact. Use `menu=()` to exclude monetary offers. Free delivery, fixed value, cashback and membership need explicit menu inclusion and an `extra_delta` scenario.
+Budget is per date in currency units or, with normalisation, per thousand eligible decisions. Row-level reserve is in cents. Every policy must cover full modelled redemption liability within the wave budget. The conservative policy separately caps expected spending at 25% by default. Actual spending and losses can exceed that expected-spending ceiling. The highest-budget comparison changes both budget and capacity to 300 CU and 500 slots per wave, so it cannot isolate the budget effect. The solver permits no contact. Use `menu=()` to exclude monetary offers. Free delivery, fixed value, cashback and membership need explicit menu inclusion and an `extra_delta` scenario.
 
 ## Fresh Google Colab runtime
 
@@ -137,8 +137,8 @@ python -m unittest discover -v
 | Phase 8 | `python -m unittest -v test_replenishment` | Seven checks using the prepared lines and Phase 5 feature keys. |
 | Phase 9 | `python -m unittest -v test_incentive_dependency` | Eight recovery, chronology and integration checks with the Phase 9 inputs above. |
 | Phase 10 | `python -m unittest -v test_retention_recommendation` | Thirteen checks covering lifecycle, routing, recovery alignment, offer sensitivity and evidence provenance. |
-| Phase 11 | `python -m unittest -v test_business_optimisation` | Twelve checks including accounting, chronology, feasible allocations, enumeration and sensitivity. |
-| Full validation | `python -m unittest discover -v` | All 82 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 11 | `python -m unittest -v test_business_optimisation` | Fourteen checks including accounting, chronology, feasible allocations, enumeration and sensitivity. |
+| Full validation | `python -m unittest discover -v` | All 84 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 

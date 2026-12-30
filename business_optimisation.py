@@ -50,7 +50,7 @@ class Scenario:
     retention_value: float = 50
     weight: float = 0
     conservative: bool = False
-    loss_fraction: float = .25
+    loss_fraction: float = .25  # Expected spending share only. Full liability has its own ceiling.
     supported_only: bool = False
     menu: tuple = ("Ten", "Twenty")
 
@@ -382,6 +382,15 @@ def cases(d,portfolios,s):
                                "tight","bonus","retention","Ten","Twenty","Taper"]]
 
 
+def budget_comparison(t):
+    """Pair five-wave net totals with the actual per-wave operating limits."""
+    config = t["assumptions"][["budget", "capacity", "method", "normalised"]]
+    rows = t["baselines"][["net"]].join(config, validate="1:1")
+    if rows.isna().any().any() or rows.normalised.any():
+        raise ValueError("Absolute per-wave settings required")
+    return rows.pivot(index=["budget", "capacity"], columns="method", values="net")
+
+
 def visual(t):
     import matplotlib.pyplot as plt
     fig,axes = plt.subplots(2,2,figsize=(12,8),layout="constrained")
@@ -400,10 +409,13 @@ def visual(t):
     c.axvline(4,color="#b54331",label="Assumed 4 pp")
     c.legend()
     c.set(xlabel="Incremental percentage points",title="Break-even on 133 potential offers",ylabel="")
-    v = t["baselines"].copy()
-    v["method"] = v.index.str.split().str[-1]
-    v.pivot(index="budget",columns="method",values="net").plot(ax=e,marker="o")
-    e.set(title="Common ceilings · capacity doubles at 1,500",xlabel="Total budget CU",ylabel="Net CU")
-    e.legend(fontsize=8,ncol=2)
+    v = budget_comparison(t)
+    v.plot.bar(ax=e, width=.82, rot=0)
+    e.set_xticklabels([f"{budget:g} CU\n{slots:g} slots" for budget, slots in v.index])
+    e.set(title="Highest budget also doubles contact capacity",
+          xlabel="Budget and contact capacity per wave", ylabel="Five-wave net CU")
+    e.axhline(0, color="grey", lw=.7)
+    e.legend(fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(.5, 1))
+    e.set_ylim(top=v.max().max()*1.27)
     fig.savefig(ROOT/"business.png",dpi=150)
     return fig

@@ -119,3 +119,27 @@ class Development(unittest.TestCase):
             m.candidates(self.d.assign(policy="Uniform"),self.s)
         with self.assertRaises(ValueError):
             m.candidates(self.d.assign(contact=True),self.s)
+
+    def test_expected_spend_and_full_liability_are_separate(self):
+        # One real candidate, with a low redemption assumption to separate the limits.
+        s = replace(self.s, conservative=True, redemption=.05, loss_fraction=.25)
+        row = self.d[self.d.action.eq("Percentage")].nlargest(1,"value112")
+        a = m.price(row,"Ten",s)
+        expected = a.cost.iloc[0]
+        full = a.reserve.iloc[0]/100
+        self.assertLess(expected,full*.25)
+        self.assertEqual(len(m.choose(a,1,replace(s,budget=full))),1)
+        # Expected spending still fits when the full reserve misses by one cent.
+        self.assertLess(expected,(full-.01)*.25)
+        self.assertTrue(m.choose(a,1,replace(s,budget=full-.01)).empty)
+        # Full reserve fits but the expected-spending constraint binds.
+        self.assertTrue(m.choose(a,1,replace(s,budget=full,loss_fraction=0)).empty)
+
+    def test_budget_chart_uses_wave_settings(self):
+        keys = ["a","b","c","d"]
+        settings = pd.DataFrame(dict(budget=[25,100,200,300],capacity=[250,250,250,500],
+                                     method="Risk",normalised=False),index=keys)
+        results = pd.DataFrame(dict(budget=[125,500,1000,1500],net=[1,2,3,4]),index=keys)
+        chart = m.budget_comparison({"assumptions":settings.iloc[::-1],"baselines":results})
+        self.assertEqual(chart.index.tolist(),[(25,250),(100,250),(200,250),(300,500)])
+        self.assertEqual(chart.Risk.tolist(),[1,2,3,4])
