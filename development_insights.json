@@ -1,0 +1,530 @@
+{
+  "cases": [
+    {
+      "cut": 392,
+      "freq": 5,
+      "recent": 1.0,
+      "prior": 4.0,
+      "recency": 37,
+      "typical": 9.0,
+      "value112": 101.43,
+      "share": 0.3636363636,
+      "Forest": 0.2042126263,
+      "Logistic": 0.2664187959,
+      "cat": "SOFT DRINKS",
+      "level": "Category",
+      "prob": 0.4666041203,
+      "elapsed": 78.0,
+      "median_gap": 27.0,
+      "repeat_gaps": 11.0,
+      "cv": 0.7320993,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Percentage",
+      "reason": "Review hypothetical offer after decline and prolonged silence",
+      "alternative": "Reminder",
+      "review_day": 406,
+      "review_if": "Recheck cadence and contact history"
+    },
+    {
+      "cut": 392,
+      "freq": 8,
+      "recent": 3.0,
+      "prior": 5.0,
+      "recency": 41,
+      "typical": 3.0,
+      "value112": 91.04,
+      "share": 0.6388888889,
+      "Forest": 0.1887126256,
+      "Logistic": 0.1688266893,
+      "cat": "SOFT DRINKS",
+      "level": "Category",
+      "prob": 0.4918401985,
+      "elapsed": 41.0,
+      "median_gap": 12.0,
+      "repeat_gaps": 18.0,
+      "cv": 0.82592883,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Monitor",
+      "reason": "Frequent adjustments leave offer need uncertain",
+      "alternative": "No action",
+      "review_day": 406,
+      "review_if": "Recheck cadence and contact history"
+    },
+    {
+      "cut": 336,
+      "freq": 18,
+      "recent": 8.0,
+      "prior": 10.0,
+      "recency": 2,
+      "typical": 4.0,
+      "value112": 532.41,
+      "share": 0.335078534,
+      "Forest": 0.002191502,
+      "Logistic": 0.025509764,
+      "cat": "YOGURT",
+      "level": "Product",
+      "prob": 0.6790656831,
+      "elapsed": 12.0,
+      "median_gap": 13.0,
+      "repeat_gaps": 21.0,
+      "cv": 0.53059627,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Product",
+      "reason": "Upcoming exact repeat",
+      "alternative": "Monitor",
+      "review_day": 350,
+      "review_if": "Recheck cadence and contact history"
+    },
+    {
+      "cut": 280,
+      "freq": 8,
+      "recent": 3.0,
+      "prior": 5.0,
+      "recency": 26,
+      "typical": 10.0,
+      "value112": 185.47,
+      "share": 0.4189189189,
+      "Forest": 0.0761090238,
+      "Logistic": 0.3716573167,
+      "cat": "APPLES",
+      "level": "Category",
+      "prob": 0.2562717935,
+      "elapsed": 36.0,
+      "median_gap": 40.0,
+      "repeat_gaps": 5.0,
+      "cv": 0.69310807,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Reengage",
+      "reason": "Established category at conditional risk",
+      "alternative": "Monitor",
+      "review_day": 294,
+      "review_if": "Recheck cadence and contact history"
+    },
+    {
+      "cut": 392,
+      "freq": 5,
+      "recent": 2.0,
+      "prior": 3.0,
+      "recency": 7,
+      "typical": 11.0,
+      "value112": 134.9,
+      "share": 0.3684210526,
+      "Forest": 0.1198481701,
+      "Logistic": 0.1721235042,
+      "cat": "SOFT DRINKS",
+      "level": "Category",
+      "prob": 0.4571810716,
+      "elapsed": 82.0,
+      "median_gap": 14.0,
+      "repeat_gaps": 17.0,
+      "cv": 0.68950443,
+      "recovery": 0.4806417387,
+      "recovery_prediction_day": 368.0,
+      "recovery_age_days": 24.0,
+      "recovery_status": "applicable",
+      "action": "Recovery monitoring",
+      "reason": "Return with uncertain persistence",
+      "alternative": "Monitor",
+      "review_day": 406,
+      "review_if": "Check both recovery halves"
+    },
+    {
+      "cut": 280,
+      "freq": 4,
+      "recent": 1.0,
+      "prior": 3.0,
+      "recency": 54,
+      "typical": 21.0,
+      "value112": 124.52,
+      "share": 0.3666666667,
+      "Forest": 0.1673784296,
+      "Logistic": null,
+      "cat": "DRY BN/VEG/POTATO/RICE",
+      "level": "Broad",
+      "prob": 0.2660271188,
+      "elapsed": 54.0,
+      "median_gap": 24.0,
+      "repeat_gaps": 2.0,
+      "cv": 0.05892557,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Abstain",
+      "reason": "Sparse household history",
+      "alternative": "Monitor",
+      "review_day": 294,
+      "review_if": "Wait for more visits"
+    },
+    {
+      "cut": 448,
+      "freq": 13,
+      "recent": 2.0,
+      "prior": 11.0,
+      "recency": 51,
+      "typical": 5.0,
+      "value112": 1502.17,
+      "share": 0.3059701493,
+      "Forest": 0.1952433991,
+      "Logistic": 0.0257023856,
+      "cat": "BAKED BREAD/BUNS/ROLLS",
+      "level": "Product",
+      "prob": 0.6701254869,
+      "elapsed": 53.0,
+      "median_gap": 6.5,
+      "repeat_gaps": 38.0,
+      "cv": 0.60426652,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "Monitor",
+      "reason": "Repeat and absence signals coexist",
+      "alternative": "No action",
+      "review_day": 462,
+      "review_if": "Recheck next purchase"
+    },
+    {
+      "cut": 280,
+      "freq": 33,
+      "recent": 21.0,
+      "prior": 12.0,
+      "recency": 0,
+      "typical": 3.0,
+      "value112": 305.1,
+      "share": 0.358974359,
+      "Forest": 0.0042161983,
+      "Logistic": 0.0905834281,
+      "cat": "SUGARS/SWEETNERS",
+      "level": "Product",
+      "prob": 0.5509568793,
+      "elapsed": 1.0,
+      "median_gap": 18.0,
+      "repeat_gaps": 8.0,
+      "cv": 0.6742643,
+      "recovery": null,
+      "recovery_prediction_day": null,
+      "recovery_age_days": null,
+      "recovery_status": "no_recent_return",
+      "action": "No action",
+      "reason": "Current shopping momentum",
+      "alternative": "Monitor",
+      "review_day": 294,
+      "review_if": "Recheck cadence and contact history"
+    }
+  ],
+  "folds": [
+    {
+      "day": 280,
+      "ap": 0.2292315292310828,
+      "rfm": {
+        "recency_112": 0.46517407488062584,
+        "days_112": -0.2854976086224622,
+        "sales_112": -0.5986450613678956
+      },
+      "drop": {
+        "Assortment and timing": [
+          -0.0452144005199554,
+          -0.01787221086638055,
+          -0.04847023432359365,
+          -0.025434367083930598,
+          -0.015699468003237932
+        ],
+        "Basket and value": [
+          0.045779410287895395,
+          0.02574358747132638,
+          0.030653474630382815,
+          0.03316960092782517,
+          0.032417843691226245
+        ],
+        "Cadence": [
+          0.014681851021756398,
+          0.014478773515922139,
+          0.010744239584658588,
+          0.004504909710484173,
+          0.008916181082610275
+        ],
+        "Change": [
+          -0.0012710569818277784,
+          0.004659058529630111,
+          0.0004281959640486388,
+          0.007088581525075799,
+          0.008784420927762743
+        ],
+        "Frequency": [
+          0.03168906900107071,
+          0.026833818039949747,
+          0.022924625548236294,
+          0.020819854461264775,
+          0.03143491513023494
+        ],
+        "Promotions": [
+          -0.008253121282475434,
+          -0.013849950892635188,
+          -0.008284538730979396,
+          -0.014839298472352186,
+          -0.00654031902366467
+        ],
+        "Recency": [
+          0.04938669629961989,
+          0.027979835118290386,
+          0.027336512302668647,
+          0.032897709748391235,
+          0.038192095183965574
+        ]
+      }
+    },
+    {
+      "day": 336,
+      "ap": 0.20652940420848062,
+      "rfm": {
+        "recency_112": 0.5173628602481906,
+        "days_112": -0.49310586866510087,
+        "sales_112": -0.6008053767598802
+      },
+      "drop": {
+        "Assortment and timing": [
+          -0.006661448140436593,
+          0.005723625818901512,
+          0.0019414953119292477,
+          0.0070205249939758185,
+          -0.0011419982361217662
+        ],
+        "Basket and value": [
+          0.02017266082768887,
+          0.007389567804115232,
+          0.0023030375395683145,
+          0.018093001043899964,
+          -0.004167944984390742
+        ],
+        "Cadence": [
+          0.0032219859142872953,
+          0.0006334784756318046,
+          -0.00035605276862077373,
+          0.006095359714743787,
+          0.009587924215794713
+        ],
+        "Change": [
+          -0.018813896106456618,
+          -0.026406625444658438,
+          -0.024599813153951627,
+          -0.027616471394160985,
+          -0.027026078805365256
+        ],
+        "Frequency": [
+          0.030672105251143167,
+          0.025481948575128283,
+          0.007523323597505599,
+          0.03433283506084109,
+          0.007260330594117653
+        ],
+        "Promotions": [
+          -0.01659145513088306,
+          -0.0010647968452851542,
+          -0.0037522949827585306,
+          -0.0028903526689060266,
+          -0.0019226900387466772
+        ],
+        "Recency": [
+          0.024857171066016148,
+          0.016040192939185877,
+          0.011928734990931306,
+          0.01753979708957759,
+          0.017723613392959497
+        ]
+      }
+    },
+    {
+      "day": 392,
+      "ap": 0.16475295762819886,
+      "rfm": {
+        "recency_112": 0.46718014109205186,
+        "days_112": -0.6902465306717304,
+        "sales_112": -0.775155851996769
+      },
+      "drop": {
+        "Assortment and timing": [
+          0.0008440757878438732,
+          0.0005538147211744948,
+          0.006695457584523445,
+          0.007229735127919912,
+          0.003464200318288868
+        ],
+        "Basket and value": [
+          -0.01149270389519344,
+          -0.004839423062528714,
+          -0.01628316337786581,
+          0.0031137863062027094,
+          0.010635739662564037
+        ],
+        "Cadence": [
+          0.0027913406850699207,
+          0.011188681122205862,
+          0.004847896051857509,
+          0.008877766061487657,
+          0.015404480993590458
+        ],
+        "Change": [
+          0.006816479118238794,
+          0.005830984700512132,
+          0.0034315147395322654,
+          0.0017315466026211201,
+          0.003776548363151999
+        ],
+        "Frequency": [
+          0.01448043906158425,
+          0.02263489990681361,
+          -0.013116301662605995,
+          0.02760981634425247,
+          0.030214440983730967
+        ],
+        "Promotions": [
+          -0.0033931961873191196,
+          0.00010412524193897932,
+          -0.0030598340001648516,
+          -0.010444772234962957,
+          -0.002771677181581028
+        ],
+        "Recency": [
+          0.013107428172353885,
+          0.01532813072077166,
+          0.014255609707208544,
+          0.017282783442888527,
+          0.014393417713097878
+        ]
+      }
+    },
+    {
+      "day": 448,
+      "ap": 0.23687882316952186,
+      "rfm": {
+        "recency_112": 0.45369743824845526,
+        "days_112": -0.728308053975044,
+        "sales_112": -0.8216071076843019
+      },
+      "drop": {
+        "Assortment and timing": [
+          -0.00503475916561652,
+          0.012994539182234421,
+          0.004032618494186985,
+          0.013273909072296503,
+          0.02250124227986533
+        ],
+        "Basket and value": [
+          -0.0017873420345187185,
+          -0.0005906023723532272,
+          -0.0066913423437552355,
+          0.02898555521306942,
+          0.021424674798586285
+        ],
+        "Cadence": [
+          0.026362320976606984,
+          0.034508309975974705,
+          0.032085897580696465,
+          0.038642278274931885,
+          0.03646407930567094
+        ],
+        "Change": [
+          -0.006418086742550927,
+          0.00012758169612503423,
+          0.0031819090664276795,
+          -0.005844596022825749,
+          -0.0005413785485861022
+        ],
+        "Frequency": [
+          0.013780359243161927,
+          -0.0033400019458124097,
+          0.0027631418480682512,
+          0.011584950625039753,
+          0.027264390731117277
+        ],
+        "Promotions": [
+          0.004135197130498008,
+          -0.002666031251311707,
+          0.006648339624350574,
+          0.003751518159661904,
+          0.004560781361550137
+        ],
+        "Recency": [
+          0.003755737003687226,
+          0.008075487787617991,
+          0.01587060182837327,
+          0.010358885338968532,
+          0.006563970848269013
+        ]
+      }
+    },
+    {
+      "day": 504,
+      "ap": 0.23557275494760638,
+      "rfm": {
+        "recency_112": 0.45352391397638114,
+        "days_112": -0.7560149505185205,
+        "sales_112": -0.858322349804408
+      },
+      "drop": {
+        "Assortment and timing": [
+          0.0033007363474707174,
+          0.020210620659495082,
+          0.022769881801632474,
+          0.022320790014167508,
+          0.004581953311128595
+        ],
+        "Basket and value": [
+          0.020909881206596814,
+          0.03250087213989078,
+          0.031036155068655397,
+          0.023567859843118766,
+          0.04664261042837045
+        ],
+        "Cadence": [
+          0.007383557399134322,
+          0.016082804752255542,
+          -0.0029546761849041925,
+          0.018553894634116164,
+          0.02136617352687964
+        ],
+        "Change": [
+          0.006590249451407293,
+          -0.005896580866537909,
+          -0.004301171801428999,
+          -0.005892166083272338,
+          -0.004026448652368508
+        ],
+        "Frequency": [
+          0.025171970485198647,
+          0.029433676407965598,
+          0.03500153448532256,
+          0.0279469983844296,
+          0.028812364331605056
+        ],
+        "Promotions": [
+          0.013931984573294476,
+          0.014327455921965992,
+          0.011417086315352626,
+          0.013521861387289252,
+          0.013454922674128567
+        ],
+        "Recency": [
+          -0.013436175756378926,
+          -0.007641370748636495,
+          -0.005209574500541381,
+          -0.012185729826551195,
+          -0.008851728500246542
+        ]
+      }
+    }
+  ]
+}

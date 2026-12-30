@@ -84,3 +84,30 @@ class DevelopmentDenominators(unittest.TestCase):
             ("partial", a.action.eq("Reengage"), (31,104,104)),
         ]:
             self.assertEqual((a[metric].sum(), a[metric].count(), eligible.sum()), counts)
+
+
+class DevelopmentInsights(unittest.TestCase):
+    def test_cases_ignore_order_and_outcomes(self):
+        import pandas as pd
+        import submission_insights as s
+        d = pd.read_csv('data/phase10/decisions.csv')
+        actual = s.cases(d.sample(frac=1, random_state=7).assign(future=1))
+        expected = pd.read_json('development_insights.json',typ='series')['cases']
+        pd.testing.assert_frame_equal(actual,pd.DataFrame(expected),check_dtype=False,atol=1e-8)
+        self.assertEqual(len(actual),8)
+        self.assertFalse({'h','future','wait','hit','item'} & set(actual))
+        self.assertEqual(actual.iloc[4].cut-actual.iloc[4].recovery_prediction_day,
+                         actual.iloc[4].recovery_age_days)
+        with self.assertRaises(ValueError):
+            s.cases(d.assign(cut=560))
+
+    def test_fold_scores(self):
+        import json
+        import pandas as pd
+        metrics = pd.read_csv('data/phase6/metrics.csv').query("model=='Forest'").set_index('cut')
+        folds = json.loads(Path('development_insights.json').read_text())['folds']
+        self.assertEqual([f['day'] for f in folds], [280,336,392,448,504])
+        for fold in folds:
+            self.assertAlmostEqual(fold['ap'],metrics.loc[fold['day'],'AP'])
+            self.assertEqual(len(fold['drop']),7)
+            self.assertTrue(all(len(v)==5 for v in fold['drop'].values()))
