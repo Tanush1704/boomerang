@@ -97,3 +97,16 @@ if __name__ == "__main__":
     print(cards[["cut","Forest","action","reason"]])
     output = dict(cases=json.loads(cards.to_json(orient="records")), folds=interpret(d))
     Path("development_insights.json").write_text(json.dumps(output,indent=2,allow_nan=False)+"\n")
+
+    # Published development summaries for readers without the local data tree.
+    metrics = pd.read_csv("data/phase6/metrics.csv")
+    names = ["Alert", "RFM", "Logistic", "Boost", "Forest", "Forest*"]
+    means = metrics.groupby("model")[["AP","ROC","P10","R10","Brier","ECE"]].mean().loc[names]
+    tables = {"models": means.reset_index(), "actions": d.action.value_counts().rename_axis("action").reset_index(name="n")}
+    for name in ["baselines","response","objectives","sensitivity","offers"]:
+        fields = {"baselines":["scenario","net"], "objectives":["scenario","net","retained"],
+                  "sensitivity":["scenario","net"], "offers":["instrument","required"]}
+        frame = pd.read_csv(f"data/phase11/{name}.csv")
+        tables[name] = frame[fields.get(name,frame.columns)]
+    Path("development_tables.json").write_text(json.dumps(
+        {k: v.to_csv(index=False) for k,v in tables.items()},indent=2)+"\n")
