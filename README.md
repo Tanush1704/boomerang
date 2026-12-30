@@ -117,8 +117,8 @@ python -m unittest discover -v
 | Phase 7 | `python -m unittest -v test_partial_churn` | Seven category checks. Retain the Phase 6 development scores. |
 | Phase 8 | `python -m unittest -v test_replenishment` | Seven checks using the prepared lines and Phase 5 feature keys. |
 | Phase 9 | `python -m unittest -v test_incentive_dependency` | Eight recovery, chronology and integration checks with the Phase 9 inputs above. |
-| Phase 10 | `python -m unittest -v test_retention_recommendation` | Eight checks covering lifecycle, routing, time boundaries and decision integrity. |
-| Full validation | `python -m unittest discover -v` | All 65 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
+| Phase 10 | `python -m unittest -v test_retention_recommendation` | Thirteen checks covering lifecycle, routing, recovery alignment, offer sensitivity and evidence provenance. |
+| Full validation | `python -m unittest discover -v` | All 70 tests must pass with no skips. Missing inputs cause an error and a nonzero exit. |
 
 Infrastructure success alone cannot establish release readiness. For missing or incomplete processed files, restore the original archive and rerun notebook 02. Regenerate missing development matrices with 05 and development predictions with 06 before full validation.
 
